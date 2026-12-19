@@ -12,7 +12,22 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.animateDecay
+import androidx.compose.animation.splineBasedDecay
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -54,6 +69,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -352,15 +368,7 @@ private fun Grid(days: List<LocalDate>, window: TimeWindow, data: CalData, onDay
     val sources by remember { c.sourceRepository.observeAll() }.collectAsState(initial = emptyList())
     BoxWithConstraints(
         Modifier.fillMaxSize().clipToBounds()
-            .pointerInput(Unit) {
-                // ponytail: no fling after a drag; add a VelocityTracker + decay if scrolling feels sticky.
-                detectTransformGestures { centroid, pan, zoom, _ ->
-                    val h = size.height.toFloat()
-                    val (s, span) = CalendarLayout.transform(window.start, window.span, zoom, centroid.y / h, pan.y / h)
-                    window.start = s
-                    window.span = span
-                }
-            }
+            .pointerInput(Unit) { zoomPanFling(window) }
             .then(
                 if (onDay == null) Modifier else Modifier.pointerInput(days) {
                     val timeColPx = TIME_COL.toPx()
@@ -416,6 +424,58 @@ private fun Grid(days: List<LocalDate>, window: TimeWindow, data: CalData, onDay
                         .offset { IntOffset(x.roundToInt() + 1, y.roundToInt() + 1) }
                         .requiredSize(with(density) { (laneW - 2).coerceAtLeast(1f).toDp() }, with(density) { (hBlock - 2).coerceAtLeast(1f).toDp() }),
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Pinch to zoom, drag to scroll, and keep scrolling after a one-finger drag is released (fling).
+ * Like detectTransformGestures, but with a velocity tracker; a new touch stops a running fling.
+ */
+private suspend fun PointerInputScope.zoomPanFling(window: TimeWindow) = coroutineScope {
+    val decay = splineBasedDecay<Float>(this@zoomPanFling)
+    var fling: Job? = null
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        fling?.cancel()
+        val tracker = VelocityTracker().apply { addPointerInputChange(down) }
+        var moving = false
+        var pinched = false
+        var slop = 0f
+        do {
+            val event = awaitPointerEvent()
+            if (event.changes.any { it.isConsumed }) break
+            val zoom = event.calculateZoom()
+            val pan = event.calculatePan()
+            if (event.changes.size > 1) pinched = true
+            if (!moving) {
+                slop += pan.getDistance()
+                moving = slop > viewConfiguration.touchSlop || zoom != 1f
+            }
+            // Previous positions: on the finger-up event no pointer is pressed and the current centroid is unspecified (NaN).
+            val centroid = event.calculateCentroid(useCurrent = false)
+            if (moving && centroid.isSpecified) {
+                val h = size.height.toFloat()
+                val (s, span) = CalendarLayout.transform(window.start, window.span, zoom, centroid.y / h, pan.y / h)
+                window.start = s
+                window.span = span
+                event.changes.forEach { if (it.positionChanged()) it.consume() }
+            }
+            event.changes.firstOrNull { it.id == down.id }?.let(tracker::addPointerInputChange)
+        } while (event.changes.any { it.pressed })
+
+        val vy = tracker.calculateVelocity().y
+        if (moving && !pinched && abs(vy) > 50f) {
+            // Animate in pixels (the decay spec's unit), then map back to minutes of the day.
+            val start0 = window.start
+            val minPerPx = window.span / size.height
+            fling = launch {
+                AnimationState(0f, vy).animateDecay(decay) {
+                    val target = start0 - value * minPerPx
+                    window.start = target.coerceIn(0f, CalendarLayout.DAY_MIN - window.span)
+                    if (window.start != target) cancelAnimation()
+                }
             }
         }
     }
