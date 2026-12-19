@@ -128,7 +128,14 @@ fun AiSettings(nav: Navigator?, compact: Boolean = false) {
             ProviderId.ANTHROPIC -> R.string.provider_ANTHROPIC
             ProviderId.DEMO -> R.string.provider_DEMO
         }
-        Radio(stringResource(res), provider == p) { scope.launch { c.settingRepository.put(Keys.PROVIDER, p.name); c.settingRepository.put(Keys.KEY_REJECTED, false) } }
+        Radio(stringResource(res), provider == p) {
+            scope.launch {
+                c.settingRepository.put(Keys.PROVIDER, p.name)
+                c.settingRepository.put(Keys.KEY_REJECTED, false)
+                // Items queued while no provider was usable start now if this one is.
+                if (c.activeProvider() != null && c.database.itemDao().queueSize() > 0) c.syncScheduler.extractNow()
+            }
+        }
     }
     if (provider == ProviderId.DEMO) return
 

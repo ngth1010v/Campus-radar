@@ -16,8 +16,10 @@ object EventFormat {
         val start = e.startAt?.toVnDateTime()
         if (start != null) {
             val end = e.endAt?.toVnDateTime()
+            // Year only when it is not this year, so an old or far date never passes as a near one.
+            val startDay = if (start.year == java.time.LocalDate.now(io.github.ngth1010v.campusradar.domain.VN_ZONE).year) day else dayYear
             parts += buildString {
-                append(start.format(day))
+                append(start.format(startDay))
                 if (!e.allDay) {
                     append(" · ").append(start.format(time))
                     if (end != null) {

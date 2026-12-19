@@ -153,7 +153,8 @@ fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.detail_question), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                Button(onClick = onYes, enabled = e.decision != Decision.ACCEPTED) { Text(stringResource(R.string.action_yes)) }
+                // Stays enabled after Yes until the calendar write succeeds, so a cancelled setup can be retried.
+                Button(onClick = onYes, enabled = e.decision != Decision.ACCEPTED || (e.calEventId == null && !e.calViaIntent)) { Text(stringResource(R.string.action_yes)) }
                 OutlinedButton(onClick = { scope.launch { c.eventRepository.decline(id) } }, enabled = e.decision != Decision.DECLINED) {
                     Text(stringResource(R.string.action_no))
                 }

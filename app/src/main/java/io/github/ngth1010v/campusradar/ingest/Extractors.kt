@@ -123,6 +123,7 @@ object ListingLinkExtractor {
     private val dateNear = Regex("\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}")
     private val nonHtml = Regex("\\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|gif|webp|zip|rar|mp4|mp3)(\\?|$)", RegexOption.IGNORE_CASE)
     const val MIN_TEXT = 12
+    private val heading = Regex("h[1-6]")
 
     fun extract(original: Document, pageUrl: String, allowedHosts: Collection<String> = emptyList()): List<Link> {
         val doc = original.clone()
@@ -140,8 +141,11 @@ object ListingLinkExtractor {
             val text = a.text().trim().ifEmpty { a.attr("title").trim() }
             val context = a.parent()?.parent()?.text().orEmpty()
             if (text.length < MIN_TEXT && !dateNear.containsMatchIn(context)) return@mapNotNull null
-            Link(url, text)
-        }.groupBy { it.url }.map { (_, same) -> same.maxBy { it.text.length } }
+            (a.parents().any { it.normalName().matches(heading) }) to Link(url, text)
+        }.groupBy { it.second.url }.map { (_, same) ->
+            // A heading link beats a longer "Read more about X" link to the same post.
+            same.maxWith(compareBy({ it.first }, { it.second.text.length })).second
+        }
     }
 }
 

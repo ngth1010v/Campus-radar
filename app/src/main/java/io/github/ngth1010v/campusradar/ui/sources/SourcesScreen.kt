@@ -110,7 +110,7 @@ fun SourcesScreen(nav: Navigator, addUrl: String?, onAddUrlConsumed: () -> Unit)
 
     adding?.let { initial ->
         ModalBottomSheet(onDismissRequest = { adding = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            AddSourceContent(initial, onAdded = { adding = null })
+            Column(Modifier.verticalScroll(rememberScrollState())) { AddSourceContent(initial, onAdded = { adding = null }) }
         }
     }
     removing?.let { s ->
@@ -206,7 +206,8 @@ fun AddSourceContent(initialUrl: String, onAdded: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    // Not scrollable itself: callers (sheet, onboarding) already scroll.
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Text(stringResource(R.string.source_add_title), style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(
             value = url, onValueChange = { url = it; found = null }, singleLine = true,

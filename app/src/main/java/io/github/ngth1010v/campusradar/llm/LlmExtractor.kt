@@ -46,18 +46,19 @@ object PromptBuilder {
         val nonce = (1..8).map { "abcdefghjkmnpqrstuvwxyz23456789"[random.nextInt(31)] }.joinToString("")
         val a = input.anchor
         val links = input.links.mapIndexed { i, l -> "[${i + 1}] $l" }.joinToString(" ")
-        return """
-            Anchor date: ${a.format(DateTimeFormatter.ISO_LOCAL_DATE)} (${vnWeekday(a)} / ${a.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}). The anchor is the announcement's publish date if known, otherwise the fetch date.
-
-            <announcement id="$nonce">
-            URL: ${input.url}
-            Title: ${TextNormalizer.stripInvisible(input.title)}
-            Published: ${input.publishedAt ?: "unknown"}
-            Links: $links
-            Text:
-            $text
-            </announcement id="$nonce">
-        """.trimIndent()
+        // Not a trimIndent() template: the multi-line text has no indent, so trimIndent would trim nothing.
+        return listOf(
+            "Anchor date: ${a.format(DateTimeFormatter.ISO_LOCAL_DATE)} (${vnWeekday(a)} / ${a.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}). The anchor is the announcement's publish date if known, otherwise the fetch date.",
+            "",
+            "<announcement id=\"$nonce\">",
+            "URL: ${input.url}",
+            "Title: ${TextNormalizer.stripInvisible(input.title)}",
+            "Published: ${input.publishedAt ?: "unknown"}",
+            "Links: $links",
+            "Text:",
+            text,
+            "</announcement id=\"$nonce\">",
+        ).joinToString("\n")
     }
 
     fun repair(previousUser: String, errors: List<String>) =
@@ -151,11 +152,11 @@ class DemoLlmProvider : LlmProvider {
         val title = Regex("\\nTitle: (.*)").find(u)?.groupValues?.get(1)?.trim().orEmpty()
         val text = u.substringAfter("Text:\n").substringBefore("</announcement")
         val dated = VnDateParser.findAll(text, anchor)
-        val deadline = dated.firstOrNull { (line, _) -> Regex("(?i)hạn|deadline|đăng ký trước").containsMatchIn(line) }
+        val deadline = dated.firstOrNull { (line, _) -> Regex("(?iu)hạn|deadline|đăng ký trước").containsMatchIn(line) }
         val start = dated.firstOrNull { it !== deadline }
         fun q(s: String?) = s?.let { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" } ?: "null"
         fun fmt(r: VnDateParser.Result?) = r?.let { if (it.time != null) it.start.toString().take(16) else it.date.toString() }
-        val location = Regex("(?im)^\\s*(?:địa điểm|tại|location)\\s*[:：]\\s*(.+)$").find(text)?.groupValues?.get(1)?.trim()?.take(120)
+        val location = Regex("(?imu)^\\s*(?:địa điểm|tại|location)\\s*[:：]\\s*(.+)$").find(text)?.groupValues?.get(1)?.trim()?.take(120)
         val kind = when {
             start != null -> "EVENTS"
             deadline != null -> "DEADLINE_ONLY"
