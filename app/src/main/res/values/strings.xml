@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Campus Radar</string>
+    <string name="not_official">Not an official app of any school.</string>
+
+    <!-- Navigation -->
+    <string name="nav_events">Events</string>
+    <string name="nav_sources">Sources</string>
+    <string name="nav_settings">Settings</string>
+    <string name="tab_waiting">Waiting</string>
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_all">All</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="delete">Delete</string>
+    <string name="next">Next</string>
+    <string name="skip">Skip</string>
+    <string name="done">Done</string>
+    <string name="more">More</string>
+
+    <!-- Events -->
+    <string name="empty_waiting">Nothing waiting. New announcements that look like events show up here.</string>
+    <string name="empty_upcoming">No accepted events yet. Tap Yes on an event to see it here.</string>
+    <string name="empty_all">No events found.</string>
+    <string name="empty_no_sources">Add your school\'s announcement page in Sources to get started.</string>
+    <string name="search_hint">Search events</string>
+    <string name="filter_all">All</string>
+    <string name="filter_pending">Waiting</string>
+    <string name="filter_accepted">Going</string>
+    <string name="filter_declined">Not going</string>
+    <string name="chip_needs_check">Needs your check</string>
+    <string name="chip_changed">Changed</string>
+    <string name="chip_removed">May be removed</string>
+    <string name="chip_snoozed">Later</string>
+    <string name="chip_going">Going</string>
+    <string name="chip_not_going">Not going</string>
+    <string name="chip_notice">Announcement</string>
+    <string name="banner_delayed">Checks are being delayed by your phone.</string>
+    <string name="banner_delayed_action">Fix</string>
+    <string name="banner_no_key">Add an AI key so new announcements can be read.</string>
+    <string name="banner_key_rejected">Your AI key was rejected. Check it in Settings.</string>
+    <string name="banner_quota">AI limit reached for today. %1$d announcements will be read after %2$s.</string>
+    <string name="banner_queue">%1$d announcements waiting to be read by AI.</string>
+    <string name="banner_action_settings">Settings</string>
+
+    <!-- Actions -->
+    <string name="action_yes">Yes</string>
+    <string name="action_no">No</string>
+    <string name="action_later">Later</string>
+    <string name="action_review">Review</string>
+    <string name="action_update_calendar">Update calendar</string>
+    <string name="action_open_link">Open link</string>
+    <string name="action_open_page">Open original page</string>
+    <string name="action_add_via_app">Add via calendar app</string>
+    <string name="action_undo_decision">Back to waiting</string>
+    <string name="action_edit">Edit</string>
+    <string name="later_3h">In 3 hours</string>
+    <string name="later_tomorrow">Tomorrow morning</string>
+
+    <!-- Detail -->
+    <string name="detail_title">Event</string>
+    <string name="detail_question">Are you attending?</string>
+    <string name="detail_when">When</string>
+    <string name="detail_where">Where</string>
+    <string name="detail_deadline">Registration deadline</string>
+    <string name="detail_register">Registration link</string>
+    <string name="detail_source">Source</string>
+    <string name="detail_also_on">Also announced on</string>
+    <string name="detail_check_title">Please check before accepting</string>
+    <string name="detail_check_hint">Compare with the original page and fix anything wrong. Your edits win.</string>
+    <string name="detail_history">Changes</string>
+    <string name="detail_calendar">Calendar</string>
+    <string name="detail_in_calendar">In your calendar</string>
+    <string name="detail_calendar_outdated">Your calendar has the old details.</string>
+    <string name="detail_via_app">Added through your calendar app (can\'t be updated automatically).</string>
+    <string name="detail_not_in_calendar">Not in your calendar.</string>
+    <string name="detail_removed_from_calendar">You removed this from your calendar. Add it again?</string>
+    <string name="detail_add_again">Add again</string>
+    <string name="detail_maybe_removed">This event may have been removed from the page. Check the page.</string>
+    <string name="detail_notice_local">This source is set to \"no AI\": open the page to read the announcement.</string>
+    <string name="detail_notice_attachment">The details are in the attached file.</string>
+    <string name="detail_notice_unreadable">Couldn\'t read this announcement. Open the page to read it.</string>
+    <string name="detail_open_attachment">Open attached file</string>
+    <string name="detail_unknown">Not stated</string>
+    <string name="detail_calendar_failed">Couldn\'t write to the calendar.</string>
+    <string name="calendar_rationale">Campus Radar adds the events you accept to the calendar you pick. It never adds anything without your Yes.</string>
+    <string name="calendar_pick_title">Choose a calendar</string>
+    <string name="calendar_pick_google">Syncs to Google Calendar</string>
+    <string name="calendar_none">No writable calendar on this phone.</string>
+    <string name="calendar_permission_denied">Without calendar access we can\'t add or update events. You can still use \"Add via calendar app\" (it can\'t be updated later).</string>
+    <string name="calendar_deadline_title">Deadline: %1$s</string>
+    <string name="edit_title">Edit event</string>
+    <string name="edit_field_title">Title</string>
+    <string name="edit_field_start">Start (dd/mm/yyyy hh:mm)</string>
+    <string name="edit_field_end">End (dd/mm/yyyy hh:mm, optional)</string>
+    <string name="edit_field_location">Location</string>
+    <string name="edit_field_deadline">Deadline (dd/mm/yyyy hh:mm, optional)</string>
+    <string name="edit_bad_date">Use dd/mm/yyyy, optionally followed by hh:mm.</string>
+
+    <string name="field_title">title</string>
+    <string name="field_time">time</string>
+    <string name="field_location">location</string>
+    <string name="field_deadline">deadline</string>
+    <string name="field_link">link</string>
+
+    <!-- Check reasons in plain words -->
+    <string name="reason_LOW_CONFIDENCE">The AI wasn\'t sure about this one.</string>
+    <string name="reason_AMBIGUOUS">Something was unclear (year, weekday or place).</string>
+    <string name="reason_TIME_MISSING">No start time was found.</string>
+    <string name="reason_BAD_DATE">A date couldn\'t be read.</string>
+    <string name="reason_DATE_OUT_OF_RANGE">The date looks too far away.</string>
+    <string name="reason_END_BEFORE_START">The end is before the start.</string>
+    <string name="reason_TOO_LONG">It seems to last more than two weeks.</string>
+    <string name="reason_DEADLINE_AFTER_START">The deadline is after the event starts.</string>
+    <string name="reason_SOURCE_TEXT_MISSING">The date couldn\'t be found in the page text.</string>
+    <string name="reason_DATE_MISMATCH">Our own date reader disagrees with the AI.</string>
+    <string name="reason_WEEKDAY_MISMATCH">The weekday and the date in the text don\'t match.</string>
+    <string name="reason_LOCATION_NOT_IN_TEXT">The location couldn\'t be found in the page text.</string>
+    <string name="reason_NO_DATE">No date was found.</string>
+    <string name="reason_BAD_TITLE">No title was found.</string>
+    <string name="reason_ATTACHMENT_ONLY">The details are in an attached file.</string>
+    <string name="reason_MAY_BE_REMOVED">It may have been removed from the page.</string>
+    <string name="reason_UNREADABLE">The AI couldn\'t read this announcement.</string>
+    <string name="reason_LOCAL_ONLY">This source isn\'t sent to AI.</string>
+
+    <!-- Notifications -->
+    <string name="channel_new_events">New events</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_event_changes">Event changes</string>
+    <string name="channel_sync_problems">Problems checking pages</string>
+    <string name="notif_new_title">Attending? %1$s</string>
+    <string name="notif_needs_check_title">Check: %1$s</string>
+    <string name="notif_notice_text">New announcement · %1$s</string>
+    <string name="notif_changed_title">Changed: %1$s</string>
+    <string name="notif_changed_text">New %1$s</string>
+    <string name="notif_deadline_title">Registration closes soon: %1$s</string>
+    <string name="notif_deadline_text">Deadline %1$s</string>
+    <string name="notif_event_soon_title">Starting soon: %1$s</string>
+    <string name="notif_source_problem_title">Can\'t check %1$s</string>
+    <string name="notif_source_problem_text">Open Sources to see what\'s wrong.</string>
+    <plurals name="notif_summary">
+        <item quantity="one">%d new event</item>
+        <item quantity="other">%d new events</item>
+    </plurals>
+
+    <!-- Sources -->
+    <string name="sources_empty">No pages yet. Add your faculty\'s or school\'s announcement page.</string>
+    <string name="source_add">Add page</string>
+    <string name="source_add_title">Add a page</string>
+    <string name="source_url_hint">Page address (https://…)</string>
+    <string name="source_test">Check page</string>
+    <string name="source_testing">Reading the page… (sites ask for a polite 10 s between visits)</string>
+    <string name="source_found">What we found</string>
+    <string name="source_found_items">%1$d items</string>
+    <string name="source_found_newest">Newest</string>
+    <string name="source_found_dates">Dates found (no AI used)</string>
+    <string name="source_found_attachments">Attached files (not read in this version)</string>
+    <string name="source_found_feed">This site has a news feed. Following it is more reliable.</string>
+    <string name="source_use_feed">Follow the feed</string>
+    <string name="source_found_webview">This page needs JavaScript; it will be read with a hidden browser.</string>
+    <string name="source_ai_blocked">This site asks AI companies not to collect its content. It will get new-announcement alerts only, without AI, unless you turn AI on.</string>
+    <string name="source_label">Name</string>
+    <string name="source_kind">Type</string>
+    <string name="kind_PAGE">Single page</string>
+    <string name="kind_LISTING">Announcement list</string>
+    <string name="kind_FEED">News feed</string>
+    <string name="source_save">Add source</string>
+    <string name="source_exists">This page is already added.</string>
+    <string name="source_invalid_url">That doesn\'t look like a web address.</string>
+    <string name="source_checked_ago">Checked %1$s</string>
+    <string name="source_never_checked">Not checked yet</string>
+    <string name="source_last_new">Last new item %1$s</string>
+    <string name="source_paused">Paused</string>
+    <string name="source_pause">Pause</string>
+    <string name="source_resume">Resume</string>
+    <string name="source_check_now">Check now</string>
+    <string name="source_try_ai">Read newest with AI</string>
+    <string name="source_try_ai_started">Reading the newest item… it shows up in Events when done.</string>
+    <string name="source_edit">Settings</string>
+    <string name="source_remove">Remove</string>
+    <string name="source_remove_confirm">Remove %1$s? Its events are removed from the app too (not from your calendar).</string>
+    <string name="source_interval">Check every</string>
+    <string name="interval_1h">1 hour</string>
+    <string name="interval_3h">3 hours</string>
+    <string name="interval_6h">6 hours</string>
+    <string name="source_fetch_mode">How to read it</string>
+    <string name="mode_AUTO">Automatic</string>
+    <string name="mode_STATIC">Plain download</string>
+    <string name="mode_WEBVIEW">Hidden browser (uses more battery)</string>
+    <string name="source_include">Keywords to look for (comma separated)</string>
+    <string name="source_exclude">Keywords to skip</string>
+    <string name="source_send_all">Send everything to AI (uses more AI quota)</string>
+    <string name="source_local_only">No AI for this source (alerts with titles only)</string>
+    <string name="source_allowed_hosts">Other sites whose links count (comma separated)</string>
+    <string name="source_allow_http">Allow plain HTTP (not secure)</string>
+    <string name="status_NEW">New</string>
+    <string name="status_OK">OK</string>
+    <string name="status_NO_CHANGE_LONG">No change for 3 weeks</string>
+    <string name="status_EMPTY_PAGE">Page is empty</string>
+    <string name="status_JS_REQUIRED">Needs JavaScript; couldn\'t read it</string>
+    <string name="status_BLOCKED_ROBOTS">The site doesn\'t allow automatic checks</string>
+    <string name="status_TLS_ERROR">This site\'s security certificate is set up incorrectly, so we can\'t safely read it.</string>
+    <string name="status_HTTP_ERROR">The site returned an error</string>
+    <string name="status_NETWORK">Couldn\'t reach the site</string>
+    <string name="status_PARSER_SUSPECT">The page layout may have changed; check it</string>
+    <string name="status_insecure">The site isn\'t using HTTPS. Allow plain HTTP in this source\'s settings to read it.</string>
+
+    <!-- Settings -->
+    <string name="settings_ai">AI reading</string>
+    <string name="settings_provider">AI service</string>
+    <string name="provider_GEMINI">Google Gemini (free key)</string>
+    <string name="provider_OPENAI">OpenAI-compatible</string>
+    <string name="provider_ANTHROPIC">Anthropic Claude</string>
+    <string name="provider_DEMO">Offline demo (debug only, no AI)</string>
+    <string name="settings_key">API key</string>
+    <string name="settings_key_none">No key yet</string>
+    <string name="settings_key_paste">Paste your key</string>
+    <string name="settings_key_test">Save and test</string>
+    <string name="settings_key_testing">Testing…</string>
+    <string name="settings_key_ok">✓ Key works</string>
+    <string name="settings_key_bad">The key was rejected.</string>
+    <string name="settings_key_error">Couldn\'t test the key (%1$s). It was saved; try again later.</string>
+    <string name="settings_key_delete">Delete key</string>
+    <string name="settings_key_guide">How do I get a free Gemini key?</string>
+    <string name="settings_model">Model</string>
+    <string name="settings_base_url">Server address</string>
+    <string name="settings_base_url_warning">Only https:// addresses, or a computer on your own network.</string>
+    <string name="settings_budget">Daily AI limit (calls)</string>
+    <string name="settings_usage_today">Used today: %1$d calls</string>
+    <string name="settings_calendar">Calendar</string>
+    <string name="settings_calendar_choose">Choose calendar</string>
+    <string name="settings_calendar_none">Not chosen</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_quiet">Quiet hours (22:00–07:00): hold new-event alerts until morning</string>
+    <string name="settings_later">\"Later\" waits</string>
+    <string name="settings_system_notifications">System notification settings</string>
+    <string name="settings_background">Background checks</string>
+    <string name="settings_background_help">Help: checks are late or missing</string>
+    <string name="settings_last_check">Last background check: %1$s</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_system">Same as phone</string>
+    <string name="lang_en">English</string>
+    <string name="lang_vi">Tiếng Việt</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_what_sent">What is sent where</string>
+    <string name="settings_policy">Privacy policy</string>
+    <string name="settings_delete_all">Delete all my data</string>
+    <string name="delete_all_confirm">This deletes every source, event, setting and your AI key from this phone, then restarts the app.</string>
+    <string name="delete_all_calendar">Also remove the calendar entries Campus Radar created</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="never">never</string>
+
+    <!-- Onboarding -->
+    <string name="onb_welcome_title">Never miss a school event</string>
+    <string name="onb_welcome_body">Campus Radar watches your school\'s pages and asks if you want to go. Only a Yes ever touches your calendar.</string>
+    <string name="onb_consent_title">What Campus Radar does with your data</string>
+    <string name="onb_consent_body">• It regularly downloads the public pages you add. Those sites see normal visits from your phone.\n• To understand announcements, it sends the text of new announcements (not your personal info) to the AI service you choose — Google Gemini by default — using your own key. That company processes it under its own terms. On free plans, Google may have people review what is sent and use it to improve its products, so we remove student ID numbers, phone numbers and emails first.\n• Events are added to your calendar only when you tap Yes.\n• Everything else stays on this phone. We (the developer) don\'t run a server and receive nothing.\n• You can delete everything any time in Settings.</string>
+    <string name="onb_agree">I agree</string>
+    <string name="onb_read_policy">Read the privacy policy</string>
+    <string name="onb_add_title">Add your first page</string>
+    <string name="onb_add_body">Paste the address of a page where your school or faculty posts announcements.</string>
+    <string name="onb_ai_title">Set up AI reading</string>
+    <string name="onb_age">I am 18 or older</string>
+    <string name="onb_age_body">Google\'s Gemini API terms require users to be 18 or older. Under 18? The app still alerts you about new announcements, without AI reading.</string>
+    <string name="onb_other_provider">Use another AI service</string>
+    <string name="onb_notif_title">Allow notifications</string>
+    <string name="onb_notif_body">So we can ask you about new events and remind you before deadlines.</string>
+    <string name="onb_notif_allow">Allow notifications</string>
+    <string name="onb_battery_title">Keep checks on time</string>
+    <string name="onb_battery_body">Some phones stop apps in the background. If checks are late, these steps help (optional).</string>
+    <string name="onb_finish">Start</string>
+
+    <!-- Gemini key guide -->
+    <string name="guide_key_title">Get a free Gemini key</string>
+    <string name="guide_key_1">A key is like a password that lets Campus Radar use Google\'s AI with your own free quota. It is stored only on this phone, encrypted.</string>
+    <string name="guide_key_2">Open Google AI Studio and sign in with a Google account.</string>
+    <string name="guide_key_2_button">Open aistudio.google.com</string>
+    <string name="guide_key_3">Tap \"Get API key\", then \"Create API key\". If asked, create or choose a project.</string>
+    <string name="guide_key_4">Copy the key (long-press it, or tap the copy icon).</string>
+    <string name="guide_key_5">Come back here and paste it below. We make one tiny test call to check it.</string>
+    <string name="guide_key_6">Keep it secret. You can delete it any time in Settings.</string>
+
+    <!-- OEM battery guide -->
+    <string name="oem_title">Background checks on your phone</string>
+    <string name="oem_intro">Android may delay checks when the app is rarely opened. Answering notifications helps. On this phone, try:</string>
+    <string name="oem_xiaomi">Settings → Apps → Campus Radar → Autostart: on; Battery saver: No restrictions.</string>
+    <string name="oem_oppo">Settings → Apps → Campus Radar → Battery: allow background activity and auto-launch.</string>
+    <string name="oem_samsung">Settings → Battery → Background usage limits → Never sleeping apps → add Campus Radar.</string>
+    <string name="oem_vivo">Settings → Battery → High background power consumption → allow Campus Radar.</string>
+    <string name="oem_huawei">Settings → Apps → Launch → Campus Radar: manage manually, allow all.</string>
+    <string name="oem_other">Settings → Apps → Campus Radar → Battery: Unrestricted.</string>
+    <string name="oem_open_battery">Open battery optimization settings</string>
+    <string name="oem_open_app">Open app settings</string>
+    <string name="oem_more">More tips (dontkillmyapp.com)</string>
+
+    <!-- What is sent where -->
+    <string name="sent_title">What is sent where</string>
+    <string name="sent_body">Stored on this phone: the pages you added and their settings, titles and fingerprints of announcements, the events found, your decisions and AI usage counters. Page copies, AI prompts and answers are not stored.\n\nSent to the websites you added: normal page requests, identified as Campus Radar.\n\nSent to your AI service: the cleaned text of one new announcement at a time with its title, address and link list, after removing student IDs, phone numbers and emails. Nothing else about you.\n\nSent to the developer: nothing.</string>
+
+    <string name="relative_just_now">just now</string>
+    <string name="relative_min">%1$d min ago</string>
+    <string name="relative_hours">%1$d h ago</string>
+    <string name="relative_days">%1$d days ago</string>
+</resources>
