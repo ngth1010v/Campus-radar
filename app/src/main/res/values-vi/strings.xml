@@ -4,6 +4,12 @@
     <string name="not_official">Không phải ứng dụng chính thức của trường nào.</string>
 
     <string name="nav_events">Sự kiện</string>
+    <string name="nav_calendar">Lịch</string>
+    <string name="cal_up">Thu nhỏ</string>
+    <string name="cal_next">Tiếp</string>
+    <string name="cal_prev">Trước</string>
+    <string name="cal_deadline">Hạn: %1$s</string>
+    <string name="cal_more">+%1$d nữa</string>
     <string name="nav_sources">Nguồn</string>
     <string name="nav_settings">Cài đặt</string>
     <string name="tab_waiting">Chờ quyết định</string>

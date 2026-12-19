@@ -26,6 +26,7 @@ class EventRepository(
     fun observeUpcoming(): Flow<List<EventEntity>> = dao.observeUpcoming(clock() - 6 * 3600_000L)
     fun observeAll(): Flow<List<EventEntity>> = dao.observeAll(500)
     fun observeWaitingCount(): Flow<Int> = dao.observeWaitingCount()
+    fun observeBetween(from: Long, to: Long): Flow<List<EventEntity>> = dao.observeBetween(from, to)
     fun observe(id: Long): Flow<EventEntity?> = dao.observe(id)
     suspend fun get(id: Long): EventEntity? = dao.get(id)
     fun observeRevisions(id: Long): Flow<List<EventRevisionEntity>> = dao.observeRevisions(id)

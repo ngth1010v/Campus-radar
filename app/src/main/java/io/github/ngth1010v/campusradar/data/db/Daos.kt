@@ -92,6 +92,14 @@ interface EventDao {
     @Query("SELECT event.* FROM event JOIN event_fts ON event.id = event_fts.rowid WHERE event_fts MATCH :query ORDER BY event.created_at DESC LIMIT :limit")
     fun search(query: String, limit: Int): Flow<List<EventEntity>>
 
+    /** Calendar screen: everything not declined whose span or deadline touches [from, to). */
+    @Query(
+        """SELECT * FROM event WHERE decision != 'DECLINED' AND is_notice = 0 AND (
+            (start_at IS NOT NULL AND start_at < :to AND COALESCE(end_at, start_at) + 86400000 >= :from)
+            OR (reg_deadline_at >= :from AND reg_deadline_at < :to))""",
+    )
+    fun observeBetween(from: Long, to: Long): Flow<List<EventEntity>>
+
     @Query("SELECT COUNT(*) FROM event WHERE decision IN ('PENDING','SNOOZED')")
     fun observeWaitingCount(): Flow<Int>
 

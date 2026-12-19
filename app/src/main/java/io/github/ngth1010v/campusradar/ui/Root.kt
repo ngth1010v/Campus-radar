@@ -7,7 +7,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import io.github.ngth1010v.campusradar.ui.calendar.CalendarScreen
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -55,6 +65,14 @@ sealed interface LaunchRequest {
     data class AddUrl(val url: String) : LaunchRequest
 }
 
+/** Bottom bar order. */
+private enum class Tab(val icon: ImageVector, val label: Int) {
+    EVENTS(Icons.Default.Notifications, R.string.nav_events),
+    CALENDAR(Icons.Default.DateRange, R.string.nav_calendar),
+    SOURCES(Icons.AutoMirrored.Filled.List, R.string.nav_sources),
+    SETTINGS(Icons.Default.Settings, R.string.nav_settings),
+}
+
 /** Hand-rolled back stack: a few screens, no navigation library needed. */
 class Navigator {
     val stack = mutableStateListOf<Route>()
@@ -85,13 +103,15 @@ private fun Main(launch: StateFlow<LaunchRequest?>, consume: () -> Unit) {
     LaunchedEffect(request) {
         when (val r = request) {
             is LaunchRequest.OpenEvent -> if (r.id >= 0) nav.push(Route.Detail(r.id, r.accept)) else tab = 0
-            is LaunchRequest.AddUrl -> { tab = 1; addUrl = r.url }
+            is LaunchRequest.AddUrl -> { tab = Tab.SOURCES.ordinal; addUrl = r.url }
             null -> return@LaunchedEffect
         }
         consume()
     }
     LaunchedEffect(Unit) { c.syncScheduler.ensurePeriodic() }
 
+    // Keeps each tab's saved state (calendar layer, zoom) while a pushed screen replaces the tabs.
+    val tabState = rememberSaveableStateHolder()
     BackHandler(enabled = nav.stack.isNotEmpty()) { nav.pop() }
     val top = nav.stack.lastOrNull()
     if (top != null) {
@@ -108,34 +128,38 @@ private fun Main(launch: StateFlow<LaunchRequest?>, consume: () -> Unit) {
     val waiting by remember { c.eventRepository.observeWaitingCount() }.collectAsState(initial = 0)
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = tab == 0, onClick = { tab = 0 },
-                    icon = {
-                        BadgedBox(badge = { if (waiting > 0) Badge { Text("$waiting") } }) {
-                            Icon(Icons.Default.DateRange, contentDescription = null)
-                        }
-                    },
-                    label = { Text(stringResource(R.string.nav_events)) },
-                )
-                NavigationBarItem(
-                    selected = tab == 1, onClick = { tab = 1 },
-                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_sources)) },
-                )
-                NavigationBarItem(
-                    selected = tab == 2, onClick = { tab = 2 },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_settings)) },
-                )
+            // Icons only and shorter than the 80dp default; the bar colour still runs under the gesture area.
+            Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
+                NavigationBar(
+                    modifier = Modifier.navigationBarsPadding().height(56.dp),
+                    windowInsets = WindowInsets(0),
+                    containerColor = Color.Transparent,
+                ) {
+                    Tab.entries.forEach { t ->
+                        NavigationBarItem(
+                            selected = tab == t.ordinal, onClick = { tab = t.ordinal }, alwaysShowLabel = false,
+                            icon = {
+                                val label = stringResource(t.label)
+                                if (t == Tab.EVENTS) {
+                                    BadgedBox(badge = { if (waiting > 0) Badge { Text("$waiting") } }) { Icon(t.icon, contentDescription = label) }
+                                } else {
+                                    Icon(t.icon, contentDescription = label)
+                                }
+                            },
+                        )
+                    }
+                }
             }
         },
     ) { pad ->
         Box(Modifier.padding(pad)) {
-            when (tab) {
-                0 -> EventsScreen(nav, goToSettings = { tab = 2 }, goToSources = { tab = 1 })
-                1 -> SourcesScreen(nav, addUrl = addUrl, onAddUrlConsumed = { addUrl = null })
-                else -> SettingsScreen(nav)
+            tabState.SaveableStateProvider(tab) {
+                when (Tab.entries[tab]) {
+                    Tab.EVENTS -> EventsScreen(nav, goToSettings = { tab = Tab.SETTINGS.ordinal }, goToSources = { tab = Tab.SOURCES.ordinal })
+                    Tab.CALENDAR -> CalendarScreen(nav)
+                    Tab.SOURCES -> SourcesScreen(nav, addUrl = addUrl, onAddUrlConsumed = { addUrl = null })
+                    Tab.SETTINGS -> SettingsScreen(nav)
+                }
             }
         }
     }
