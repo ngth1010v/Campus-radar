@@ -1,28 +1,35 @@
 package io.github.ngth1010v.campusradar.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import io.github.ngth1010v.campusradar.ui.calendar.CalendarScreen
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,12 +72,12 @@ sealed interface LaunchRequest {
     data class AddUrl(val url: String) : LaunchRequest
 }
 
-/** Bottom bar order. */
-private enum class Tab(val icon: ImageVector, val label: Int) {
-    EVENTS(Icons.Default.Notifications, R.string.nav_events),
-    CALENDAR(Icons.Default.DateRange, R.string.nav_calendar),
-    SOURCES(Icons.AutoMirrored.Filled.List, R.string.nav_sources),
-    SETTINGS(Icons.Default.Settings, R.string.nav_settings),
+/** Bottom bar order; Phosphor icons, filled while selected. */
+private enum class Tab(val icon: Int, val iconSelected: Int, val label: Int) {
+    EVENTS(R.drawable.ph_bell, R.drawable.ph_bell_fill, R.string.nav_events),
+    CALENDAR(R.drawable.ph_calendar_blank, R.drawable.ph_calendar_blank_fill, R.string.nav_calendar),
+    SOURCES(R.drawable.ph_globe_simple, R.drawable.ph_globe_simple_fill, R.string.nav_sources),
+    SETTINGS(R.drawable.ph_gear_six, R.drawable.ph_gear_six_fill, R.string.nav_settings),
 }
 
 /** Hand-rolled back stack: a few screens, no navigation library needed. */
@@ -127,30 +134,7 @@ private fun Main(launch: StateFlow<LaunchRequest?>, consume: () -> Unit) {
 
     val waiting by remember { c.eventRepository.observeWaitingCount() }.collectAsState(initial = 0)
     Scaffold(
-        bottomBar = {
-            // Icons only and shorter than the 80dp default; the bar colour still runs under the gesture area.
-            Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
-                NavigationBar(
-                    modifier = Modifier.navigationBarsPadding().height(56.dp),
-                    windowInsets = WindowInsets(0),
-                    containerColor = Color.Transparent,
-                ) {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = tab == t.ordinal, onClick = { tab = t.ordinal }, alwaysShowLabel = false,
-                            icon = {
-                                val label = stringResource(t.label)
-                                if (t == Tab.EVENTS) {
-                                    BadgedBox(badge = { if (waiting > 0) Badge { Text("$waiting") } }) { Icon(t.icon, contentDescription = label) }
-                                } else {
-                                    Icon(t.icon, contentDescription = label)
-                                }
-                            },
-                        )
-                    }
-                }
-            }
-        },
+        bottomBar = { BottomBar(tab, waiting) { tab = it } },
     ) { pad ->
         Box(Modifier.padding(pad)) {
             tabState.SaveableStateProvider(tab) {
@@ -164,3 +148,44 @@ private fun Main(launch: StateFlow<LaunchRequest?>, consume: () -> Unit) {
         }
     }
 }
+
+/**
+ * Own bar, not NavigationBar (its pill indicator can't be reshaped): 40dp (0.7x the 56dp it was)
+ * above the system navigation inset. A rounded rectangle slides to the picked tab while the icons
+ * fade between their colors (Outgo).
+ */
+@Composable
+private fun BottomBar(selected: Int, waiting: Int, onSelect: (Int) -> Unit) {
+    Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
+        BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(NavigationBarDefaults.windowInsets).height(40.dp).padding(horizontal = 8.dp)) {
+            val itemW = maxWidth / Tab.entries.size
+            val x by animateDpAsState(itemW * selected + (itemW - IndicatorW) / 2, label = "nav-indicator")
+            Box(
+                Modifier.offset(x = x).align(Alignment.CenterStart).size(IndicatorW, 28.dp)
+                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp)),
+            )
+            Row(Modifier.fillMaxSize().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+                Tab.entries.forEach { t ->
+                    val on = t.ordinal == selected
+                    val tint by animateColorAsState(
+                        if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, label = "nav-icon",
+                    )
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight().selectable(
+                            selected = on, onClick = { onSelect(t.ordinal) }, role = Role.Tab,
+                            interactionSource = null, indication = ripple(bounded = false, radius = 24.dp),
+                        ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val label = stringResource(t.label)
+                        BadgedBox(badge = { if (t == Tab.EVENTS && waiting > 0) Badge { Text("$waiting") } }) {
+                            Icon(painterResource(if (on) t.iconSelected else t.icon), label, Modifier.size(20.dp), tint = tint)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val IndicatorW = 52.dp

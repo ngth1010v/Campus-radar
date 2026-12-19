@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.work.Configuration
 import io.github.ngth1010v.campusradar.di.AppContainer
 import io.github.ngth1010v.campusradar.util.LocalePrefs
+import io.github.ngth1010v.campusradar.util.ThemePrefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,10 +28,12 @@ class CampusRadarApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        ThemePrefs.load(this)
         container = AppContainer(this)
         appScope.launch(Dispatchers.IO) {
             // Open the DB off the main thread right away; never block the first frame on it.
             container.database.openHelper.writableDatabase
+            container.mirrorPrefsToDatabase()
             container.notifier.createChannels()
         }
     }

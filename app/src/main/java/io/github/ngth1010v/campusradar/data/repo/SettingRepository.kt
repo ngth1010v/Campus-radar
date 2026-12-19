@@ -28,6 +28,11 @@ class SettingRepository(private val dao: SettingDao) {
         const val DEADLINE_LEAD_H = "deadline_lead_h"
         const val EVENT_LEAD_MIN = "event_lead_min"
         const val LAST_SYNC_OK_AT = "last_sync_ok_at"
+
+        // Mirrored in SharedPreferences (LocalePrefs, ThemePrefs), read before the database opens.
+        const val LOCALE = "locale"
+        const val THEME_COLOR = "theme_color"
+        const val THEME_MODE = "theme_mode"
     }
 
     object Defaults {

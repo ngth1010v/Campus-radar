@@ -12,14 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -30,8 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -49,7 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import io.github.ngth1010v.campusradar.ui.ChoiceField
+import io.github.ngth1010v.campusradar.ui.InputField
+import io.github.ngth1010v.campusradar.ui.SwitchField
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.campusradar.R
@@ -81,7 +78,7 @@ fun SourcesScreen(nav: Navigator, addUrl: String?, onAddUrlConsumed: () -> Unit)
 
     Scaffold(
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { adding = "" }, icon = { Icon(Icons.Default.Add, null) }, text = { Text(stringResource(R.string.source_add)) })
+            ExtendedFloatingActionButton(onClick = { adding = "" }, icon = { Icon(painterResource(R.drawable.ph_plus), null) }, text = { Text(stringResource(R.string.source_add)) })
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { pad ->
@@ -143,7 +140,7 @@ private fun SourceRow(s: SourceEntity, onEdit: () -> Unit, onCheck: () -> Unit, 
             s.lastNewItemAt?.let { Text(stringResource(R.string.source_last_new, relativeTime(ctx, it)), style = MaterialTheme.typography.labelSmall) }
         }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
+            IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ph_dots_three_vertical), stringResource(R.string.more)) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.source_check_now)) }, onClick = { menu = false; onCheck() })
                 if (!s.localOnly) DropdownMenuItem(text = { Text(stringResource(R.string.source_try_ai)) }, onClick = { menu = false; onTryAi() })
@@ -209,10 +206,7 @@ fun AddSourceContent(initialUrl: String, onAdded: () -> Unit) {
     // Not scrollable itself: callers (sheet, onboarding) already scroll.
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Text(stringResource(R.string.source_add_title), style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(
-            value = url, onValueChange = { url = it; found = null }, singleLine = true,
-            label = { Text(stringResource(R.string.source_url_hint)) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        )
+        InputField(url, { url = it; found = null }, stringResource(R.string.source_url_hint))
         Button(onClick = ::probe, enabled = url.isNotBlank() && !busy, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.source_test)) }
         if (busy) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
             CircularProgressIndicator(Modifier.padding(end = 12.dp))
@@ -251,30 +245,17 @@ private fun FoundContent(p: ProbeResult, onAdded: () -> Unit) {
     if (p.fetchMode == io.github.ngth1010v.campusradar.domain.FetchMode.WEBVIEW) Text(stringResource(R.string.source_found_webview), modifier = Modifier.padding(top = 8.dp))
     if (p.aiBlocked) Text(stringResource(R.string.source_ai_blocked), color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 8.dp))
 
-    OutlinedTextField(label, { label = it }, label = { Text(stringResource(R.string.source_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+    InputField(label, { label = it }, stringResource(R.string.source_label), Modifier.padding(top = 12.dp))
     if (p.feedUrl != null && p.suggestedKind != SourceKind.FEED) {
         Text(stringResource(R.string.source_found_feed), modifier = Modifier.padding(top = 8.dp))
-        CheckRow(stringResource(R.string.source_use_feed), useFeed) { useFeed = it }
+        SwitchField(stringResource(R.string.source_use_feed), useFeed) { useFeed = it }
     }
     if (!useFeed && p.suggestedKind != SourceKind.FEED) {
-        Text(stringResource(R.string.source_kind), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-        listOf(SourceKind.LISTING, SourceKind.PAGE).forEach { k ->
-            Row(Modifier.fillMaxWidth().selectable(kind == k) { kind = k }, verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(kind == k, onClick = { kind = k }); Text(kindText(ctx, k))
-            }
-        }
+        ChoiceField(stringResource(R.string.source_kind), listOf(SourceKind.LISTING, SourceKind.PAGE), kind, { kindText(ctx, it) }) { kind = it }
     }
-    CheckRow(stringResource(R.string.source_local_only), localOnly) { localOnly = it }
+    SwitchField(stringResource(R.string.source_local_only), localOnly) { localOnly = it }
     Button(
         onClick = { scope.launch { c.sourceRepository.add(p, label, kind, useFeed, localOnly); onAdded() } },
         modifier = Modifier.padding(top = 12.dp).fillMaxWidth(),
     ) { Text(stringResource(R.string.source_save)) }
-}
-
-@Composable
-fun CheckRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked, onCheckedChange = onChange)
-        Text(text, style = MaterialTheme.typography.bodyMedium)
-    }
 }

@@ -95,11 +95,10 @@
     <string name="calendar_deadline_title">Hạn chót: %1$s</string>
     <string name="edit_title">Sửa sự kiện</string>
     <string name="edit_field_title">Tiêu đề</string>
-    <string name="edit_field_start">Bắt đầu (dd/mm/yyyy hh:mm)</string>
-    <string name="edit_field_end">Kết thúc (dd/mm/yyyy hh:mm, không bắt buộc)</string>
+    <string name="edit_field_start">Bắt đầu</string>
+    <string name="edit_field_end">Kết thúc (không bắt buộc)</string>
     <string name="edit_field_location">Địa điểm</string>
-    <string name="edit_field_deadline">Hạn chót (dd/mm/yyyy hh:mm, không bắt buộc)</string>
-    <string name="edit_bad_date">Dùng dạng dd/mm/yyyy, có thể thêm hh:mm.</string>
+    <string name="edit_field_deadline">Hạn đăng ký (không bắt buộc)</string>
 
     <string name="field_title">tiêu đề</string>
     <string name="field_time">thời gian</string>
@@ -297,4 +296,27 @@
     <string name="relative_min">%1$d phút trước</string>
     <string name="relative_hours">%1$d giờ trước</string>
     <string name="relative_days">%1$d ngày trước</string>
+    <string name="clear">Xóa</string>
+    <string name="settings_section_general">Chung</string>
+    <string name="settings_section_data">Dữ liệu</string>
+    <string name="settings_section_checks">Kiểm tra &amp; thông báo</string>
+    <string name="settings_theme_color">Màu giao diện</string>
+    <string name="settings_theme_default">Màu theo điện thoại</string>
+    <string name="settings_dark_mode">Chế độ tối</string>
+    <string name="settings_export">Xuất dữ liệu</string>
+    <string name="settings_export_desc">Lưu nguồn, sự kiện và cài đặt vào một tệp. Không gồm khóa API.</string>
+    <string name="settings_import">Nhập dữ liệu</string>
+    <string name="settings_import_desc">Thay toàn bộ dữ liệu ở đây bằng tệp đã lưu, rồi khởi động lại.</string>
+    <string name="settings_guide_section">Hướng dẫn</string>
+    <string name="backup_export_ok">Đã xuất (%1$s).</string>
+    <string name="backup_export_failed">Xuất thất bại.</string>
+    <string name="backup_not_ours">Đây không phải tệp sao lưu Campus Radar.</string>
+    <string name="backup_newer">Tệp sao lưu này cần phiên bản ứng dụng mới hơn.</string>
+    <string name="backup_corrupted">Tệp sao lưu bị hỏng.</string>
+    <string name="backup_restore_confirm">Thay toàn bộ nguồn, sự kiện và cài đặt ở đây bằng bản sao lưu này? Ứng dụng sẽ khởi động lại. Khóa API được giữ nguyên.</string>
+    <string name="backup_restore">Thay thế</string>
+    <string name="filter_none">Không lọc</string>
+    <string name="filter_title">Lọc</string>
+    <string name="filter_status">Trạng thái</string>
+    <string name="edit_field_all_day">Cả ngày</string>
 </resources>

@@ -46,7 +46,7 @@ fun KeyGuideScreen(onBack: () -> Unit) {
         Step(2, stringResource(R.string.guide_key_3))
         Step(3, stringResource(R.string.guide_key_4))
         Step(4, stringResource(R.string.guide_key_5))
-        AiSettings(nav = null, compact = true)
+        AiSettings(compact = true)
         Text(stringResource(R.string.guide_key_6), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp))
     }
 }

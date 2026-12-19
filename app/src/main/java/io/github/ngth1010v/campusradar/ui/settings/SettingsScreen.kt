@@ -3,21 +3,47 @@ package io.github.ngth1010v.campusradar.ui.settings
 import android.app.Activity
 import android.content.Intent
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import io.github.ngth1010v.campusradar.CampusRadarApp
+import io.github.ngth1010v.campusradar.data.backup.RestoreError
+import io.github.ngth1010v.campusradar.data.backup.RestoreException
+import io.github.ngth1010v.campusradar.ui.ChoiceField
+import io.github.ngth1010v.campusradar.ui.InputField
+import io.github.ngth1010v.campusradar.ui.PickerField
+import io.github.ngth1010v.campusradar.ui.SectionLabel
+import io.github.ngth1010v.campusradar.ui.SettingRow
+import io.github.ngth1010v.campusradar.ui.SwitchField
+import io.github.ngth1010v.campusradar.ui.sources.Intervals
+import io.github.ngth1010v.campusradar.ui.theme.ThemeSwatches
+import io.github.ngth1010v.campusradar.ui.theme.isAppInDarkTheme
+import io.github.ngth1010v.campusradar.util.ThemePrefs
+import java.io.File
+import java.time.LocalDate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,13 +75,12 @@ import io.github.ngth1010v.campusradar.ui.CalendarSetupFlow
 import io.github.ngth1010v.campusradar.ui.LocalAppContainer
 import io.github.ngth1010v.campusradar.ui.Navigator
 import io.github.ngth1010v.campusradar.ui.Route
-import io.github.ngth1010v.campusradar.ui.SectionTitle
 import io.github.ngth1010v.campusradar.ui.openUrl
 import io.github.ngth1010v.campusradar.ui.relativeTime
-import io.github.ngth1010v.campusradar.ui.sources.CheckRow
 import io.github.ngth1010v.campusradar.util.LocalePrefs
 import kotlinx.coroutines.launch
 
+// Placeholder: the privacy policy site is not built yet.
 const val PRIVACY_URL = "https://ngth1010v.github.io/Campus-radar/privacy"
 
 @Composable
@@ -64,50 +89,135 @@ fun SettingsScreen(nav: Navigator) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        AiSettings(nav)
+        SectionLabel(stringResource(R.string.settings_section_general))
+        GeneralSettings()
 
-        SectionTitle(stringResource(R.string.settings_calendar))
+        Divider()
+        SectionLabel(stringResource(R.string.settings_section_data))
+        DataSettings()
+
+        Divider()
+        SectionLabel(stringResource(R.string.settings_section_checks))
+        AiSettings()
         CalendarSetting()
-
-        SectionTitle(stringResource(R.string.settings_notifications))
-        val quiet by remember { c.settingRepository.observeBool(Keys.QUIET_ENABLED, true) }.collectAsState(initial = true)
-        CheckRow(stringResource(R.string.settings_quiet), quiet) { v -> scope.launch { c.settingRepository.put(Keys.QUIET_ENABLED, v) } }
-        val later by remember { c.settingRepository.observeInt(Keys.LATER_MIN, Defaults.LATER_MIN) }.collectAsState(initial = Defaults.LATER_MIN)
-        Text(stringResource(R.string.settings_later), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-        listOf(60 to R.string.interval_1h, 180 to R.string.interval_3h, 360 to R.string.interval_6h).forEach { (m, res) ->
-            Radio(stringResource(res), later == m) { scope.launch { c.settingRepository.put(Keys.LATER_MIN, m) } }
-        }
-        TextButton(onClick = {
-            ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
-        }) { Text(stringResource(R.string.settings_system_notifications)) }
-
-        SectionTitle(stringResource(R.string.settings_background))
         val lastOk by remember { c.settingRepository.observe(Keys.LAST_SYNC_OK_AT) }.collectAsState(initial = null)
-        Text(stringResource(R.string.settings_last_check, relativeTime(ctx, lastOk?.toLongOrNull())), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = { nav.push(Route.OemGuide) }) { Text(stringResource(R.string.settings_background_help)) }
-
-        SectionTitle(stringResource(R.string.settings_language))
-        val current = LocalePrefs.get(ctx)
-        listOf("" to R.string.lang_system, "vi" to R.string.lang_vi, "en" to R.string.lang_en).forEach { (tag, res) ->
-            Radio(stringResource(res), current == tag) {
-                LocalePrefs.set(ctx, tag)
-                (ctx as? Activity)?.recreate()
-            }
+        SettingRow(
+            stringResource(R.string.settings_last_check, relativeTime(ctx, lastOk?.toLongOrNull())),
+            stringResource(R.string.settings_background_help),
+            onClick = { nav.push(Route.OemGuide) },
+        )
+        val quiet by remember { c.settingRepository.observeBool(Keys.QUIET_ENABLED, true) }.collectAsState(initial = true)
+        SwitchField(stringResource(R.string.settings_quiet), quiet) { v -> scope.launch { c.settingRepository.put(Keys.QUIET_ENABLED, v) } }
+        val later by remember { c.settingRepository.observeInt(Keys.LATER_MIN, Defaults.LATER_MIN) }.collectAsState(initial = Defaults.LATER_MIN)
+        ChoiceField(stringResource(R.string.settings_later), Intervals.keys.toList(), later, { Intervals[it]?.let { r -> stringResource(r) } ?: "$it min" }) { m ->
+            scope.launch { c.settingRepository.put(Keys.LATER_MIN, m) }
         }
+        SettingRow(stringResource(R.string.settings_system_notifications), null, onClick = {
+            ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+        })
 
-        SectionTitle(stringResource(R.string.settings_privacy))
-        TextButton(onClick = { nav.push(Route.WhatSent) }) { Text(stringResource(R.string.settings_what_sent)) }
-        TextButton(onClick = { openUrl(ctx, PRIVACY_URL) }) { Text(stringResource(R.string.settings_policy)) }
-        DeleteAll()
-
-        SectionTitle(stringResource(R.string.settings_about))
-        Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.not_official), style = MaterialTheme.typography.bodySmall)
+        Divider()
+        SectionLabel(stringResource(R.string.settings_about))
+        SettingRow(stringResource(R.string.settings_key_guide), null, onClick = { nav.push(Route.KeyGuide) })
+        SettingRow(stringResource(R.string.settings_what_sent), null, onClick = { nav.push(Route.WhatSent) })
+        SettingRow(stringResource(R.string.settings_policy), PRIVACY_URL.removePrefix("https://"), onClick = { openUrl(ctx, PRIVACY_URL) })
+        SettingRow(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), stringResource(R.string.not_official), onClick = null)
     }
 }
 
 @Composable
-fun AiSettings(nav: Navigator?, compact: Boolean = false) {
+private fun Divider() = HorizontalDivider(Modifier.padding(vertical = 16.dp))
+
+/** Language, theme color, dark mode. All three live in SharedPreferences, mirrored into the database for backups. */
+@Composable
+private fun GeneralSettings() {
+    val c = LocalAppContainer.current
+    val ctx = LocalContext.current
+    val mirror = { (ctx.applicationContext as CampusRadarApp).appScope.launch { c.mirrorPrefsToDatabase() } }
+    val langs = mapOf("" to R.string.lang_system, "vi" to R.string.lang_vi, "en" to R.string.lang_en)
+    ChoiceField(stringResource(R.string.settings_language), langs.keys.toList(), LocalePrefs.get(ctx), { stringResource(langs.getValue(it)) }) { tag ->
+        LocalePrefs.set(ctx, tag)
+        mirror()
+        (ctx as? Activity)?.recreate()
+    }
+    Text(stringResource(R.string.settings_theme_color), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+    ThemeSwatchRow(ThemePrefs.color) { ThemePrefs.save(ctx, it); mirror() }
+    SwitchField(stringResource(R.string.settings_dark_mode), isAppInDarkTheme(), Modifier.padding(top = 12.dp)) { dark ->
+        ThemePrefs.saveMode(ctx, if (dark) ThemePrefs.MODE_DARK else ThemePrefs.MODE_LIGHT)
+        mirror()
+    }
+}
+
+/** "Phone colors" (a rainbow ring) then the preset colors; the picked one carries a tick. */
+@Composable
+private fun ThemeSwatchRow(selected: Int?, onPick: (Int?) -> Unit) {
+    val rainbow = Brush.sweepGradient(listOf(Color(0xFFE57373), Color(0xFFFFD54F), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFBA68C8), Color(0xFFE57373)))
+    val auto = stringResource(R.string.settings_theme_default)
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        (listOf<Int?>(null) + ThemeSwatches).forEach { color ->
+            Box(
+                Modifier.size(36.dp).clip(CircleShape)
+                    .then(if (color == null) Modifier.background(rainbow) else Modifier.background(Color(color)))
+                    .clickable(onClickLabel = auto.takeIf { color == null }) { onPick(color) },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (color == selected) Icon(painterResource(R.drawable.ph_check), null, Modifier.size(18.dp), tint = Color.White)
+            }
+        }
+    }
+}
+
+/** Export / import the whole database as one SQLite file, and delete everything. */
+@Composable
+private fun DataSettings() {
+    val c = LocalAppContainer.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf<String?>(null) }
+    var pending by remember { mutableStateOf<File?>(null) }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri != null) scope.launch {
+            status = c.backupManager.export(uri).fold(
+                { ctx.getString(R.string.backup_export_ok, "${(it + 1023) / 1024} KB") },
+                { ctx.getString(R.string.backup_export_failed) },
+            )
+        }
+    }
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            c.backupManager.validate(uri).onSuccess { pending = it }.onFailure { t ->
+                status = ctx.getString(
+                    when ((t as? RestoreException)?.error) {
+                        RestoreError.NEWER_APP -> R.string.backup_newer
+                        RestoreError.CORRUPTED -> R.string.backup_corrupted
+                        else -> R.string.backup_not_ours
+                    },
+                )
+            }
+        }
+    }
+    SettingRow(stringResource(R.string.settings_export), stringResource(R.string.settings_export_desc), onClick = {
+        export.launch("campus-radar-${LocalDate.now()}.sqlite")
+    })
+    SettingRow(stringResource(R.string.settings_import), stringResource(R.string.settings_import_desc), onClick = { import.launch(arrayOf("*/*")) })
+    DeleteAll()
+    status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+    pending?.let { file ->
+        AlertDialog(
+            onDismissRequest = { file.delete(); pending = null },
+            text = { Text(stringResource(R.string.backup_restore_confirm)) },
+            confirmButton = {
+                TextButton(onClick = { pending = null; (ctx.applicationContext as CampusRadarApp).appScope.launch { c.backupManager.applyAndRestart(file) } }) {
+                    Text(stringResource(R.string.backup_restore), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { file.delete(); pending = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+fun AiSettings(compact: Boolean = false) {
     val c = LocalAppContainer.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -119,37 +229,35 @@ fun AiSettings(nav: Navigator?, compact: Boolean = false) {
     var keyInput by remember(provider) { mutableStateOf("") }
     var status by remember(provider) { mutableStateOf<String?>(null) }
 
-    SectionTitle(stringResource(R.string.settings_ai))
-    Text(stringResource(R.string.settings_provider), style = MaterialTheme.typography.labelLarge)
-    ProviderId.entries.filter { it != ProviderId.DEMO || BuildConfig.DEBUG }.forEach { p ->
-        val res = when (p) {
-            ProviderId.GEMINI -> R.string.provider_GEMINI
-            ProviderId.OPENAI -> R.string.provider_OPENAI
-            ProviderId.ANTHROPIC -> R.string.provider_ANTHROPIC
-            ProviderId.DEMO -> R.string.provider_DEMO
-        }
-        Radio(stringResource(res), provider == p) {
+    val providers = ProviderId.entries.filter { it != ProviderId.DEMO || BuildConfig.DEBUG }
+    ChoiceField(stringResource(R.string.settings_provider), providers, provider, { p ->
+        stringResource(
+            when (p) {
+                ProviderId.GEMINI -> R.string.provider_GEMINI
+                ProviderId.OPENAI -> R.string.provider_OPENAI
+                ProviderId.ANTHROPIC -> R.string.provider_ANTHROPIC
+                ProviderId.DEMO -> R.string.provider_DEMO
+            },
+        )
+    }) { p ->
             scope.launch {
                 c.settingRepository.put(Keys.PROVIDER, p.name)
                 c.settingRepository.put(Keys.KEY_REJECTED, false)
                 // Items queued while no provider was usable start now if this one is.
                 if (c.activeProvider() != null && c.database.itemDao().queueSize() > 0) c.syncScheduler.extractNow()
             }
-        }
     }
     if (provider == ProviderId.DEMO) return
 
     if (provider == ProviderId.GEMINI) {
-        CheckRow(stringResource(R.string.onb_age), ageOk) { v -> scope.launch { c.settingRepository.put(Keys.AGE_CONFIRMED, v) } }
+        SwitchField(stringResource(R.string.onb_age), ageOk) { v -> scope.launch { c.settingRepository.put(Keys.AGE_CONFIRMED, v) } }
         if (!ageOk) { Text(stringResource(R.string.onb_age_body), style = MaterialTheme.typography.bodySmall); return }
-        if (nav != null) TextButton(onClick = { nav.push(Route.KeyGuide) }) { Text(stringResource(R.string.settings_key_guide)) }
     }
 
     Text(stringResource(R.string.settings_key) + ": " + (masked ?: stringResource(R.string.settings_key_none)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
-    OutlinedTextField(
-        keyInput, { keyInput = it.trim() }, singleLine = true, label = { Text(stringResource(R.string.settings_key_paste)) },
+    InputField(
+        keyInput, { keyInput = it.trim() }, stringResource(R.string.settings_key_paste),
         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        modifier = Modifier.fillMaxWidth(),
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         Button(enabled = keyInput.length >= 8, onClick = {
@@ -198,11 +306,10 @@ private fun SettingText(label: String, key: String, default: String, numeric: Bo
     var value by remember(key) { mutableStateOf<String?>(null) }
     LaunchedEffect(key) { value = c.settingRepository.get(key, default) }
     val v = value ?: return
-    OutlinedTextField(
+    InputField(
         v, { new -> value = new; if (valid(new.trim())) scope.launch { c.settingRepository.put(key, new.trim()) } },
-        label = { Text(label) }, singleLine = true, isError = !valid(v.trim()),
+        label, isError = !valid(v.trim()),
         keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
 }
 
@@ -214,8 +321,7 @@ private fun CalendarSetting() {
     var picking by remember { mutableStateOf(false) }
     LaunchedEffect(calId, picking) { calendars = c.calendarGateway.writableCalendars() }
     val name = calendars.firstOrNull { it.id.toString() == calId }?.let { "${it.name} (${it.account})" }
-    Text(name ?: stringResource(R.string.settings_calendar_none), style = MaterialTheme.typography.bodyMedium)
-    OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.settings_calendar_choose)) }
+    PickerField(stringResource(R.string.settings_calendar), name ?: stringResource(R.string.settings_calendar_none), { picking = true })
     if (picking) CalendarSetupFlow(onReady = { picking = false }, onDenied = { picking = false }, onDismiss = { picking = false })
 }
 
@@ -226,13 +332,13 @@ private fun DeleteAll() {
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf(false) }
     var alsoCalendar by remember { mutableStateOf(true) }
-    TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.settings_delete_all), color = MaterialTheme.colorScheme.error) }
+    SettingRow(stringResource(R.string.settings_delete_all), null, onClick = { confirm = true }, titleColor = MaterialTheme.colorScheme.error)
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         text = {
             Column {
                 Text(stringResource(R.string.delete_all_confirm))
-                if (c.calendarGateway.hasPermission()) CheckRow(stringResource(R.string.delete_all_calendar), alsoCalendar) { alsoCalendar = it }
+                if (c.calendarGateway.hasPermission()) SwitchField(stringResource(R.string.delete_all_calendar), alsoCalendar) { alsoCalendar = it }
             }
         },
         confirmButton = {
@@ -246,12 +352,4 @@ private fun DeleteAll() {
         },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
     )
-}
-
-@Composable
-private fun Radio(text: String, selected: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().selectable(selected, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected, onClick = onClick)
-        Text(text)
-    }
 }

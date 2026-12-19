@@ -6,6 +6,7 @@ import android.webkit.WebStorage
 import io.github.ngth1010v.campusradar.BuildConfig
 import io.github.ngth1010v.campusradar.R
 import io.github.ngth1010v.campusradar.calendar.CalendarGateway
+import io.github.ngth1010v.campusradar.data.backup.BackupManager
 import io.github.ngth1010v.campusradar.data.db.CampusRadarDatabase
 import io.github.ngth1010v.campusradar.data.repo.EventRepository
 import io.github.ngth1010v.campusradar.data.repo.SettingRepository
@@ -32,6 +33,7 @@ import io.github.ngth1010v.campusradar.source.SourceProber
 import io.github.ngth1010v.campusradar.sync.SyncEngine
 import io.github.ngth1010v.campusradar.sync.SyncScheduler
 import io.github.ngth1010v.campusradar.util.LocalePrefs
+import io.github.ngth1010v.campusradar.util.ThemePrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -43,6 +45,14 @@ class AppContainer(private val context: Context) {
     val database: CampusRadarDatabase by lazy { CampusRadarDatabase.build(context) }
     val settingRepository by lazy { SettingRepository(database.settingDao()) }
     val apiKeyStore by lazy { ApiKeyStore(context) }
+    val backupManager by lazy { BackupManager(context) { database } }
+
+    /** Copies the language and theme prefs into the database, so a backup carries them. */
+    suspend fun mirrorPrefsToDatabase() {
+        settingRepository.put(Keys.LOCALE, LocalePrefs.get(context))
+        settingRepository.put(Keys.THEME_MODE, ThemePrefs.mode)
+        ThemePrefs.color?.let { settingRepository.put(Keys.THEME_COLOR, it) } ?: settingRepository.remove(Keys.THEME_COLOR)
+    }
 
     private val userAgent = "CampusRadar/${BuildConfig.VERSION_NAME.substringBefore(' ')} (Android; +https://ngth1010v.github.io/Campus-radar)"
 

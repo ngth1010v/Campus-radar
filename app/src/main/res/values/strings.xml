@@ -99,11 +99,10 @@
     <string name="calendar_deadline_title">Deadline: %1$s</string>
     <string name="edit_title">Edit event</string>
     <string name="edit_field_title">Title</string>
-    <string name="edit_field_start">Start (dd/mm/yyyy hh:mm)</string>
-    <string name="edit_field_end">End (dd/mm/yyyy hh:mm, optional)</string>
+    <string name="edit_field_start">Start</string>
+    <string name="edit_field_end">End (optional)</string>
     <string name="edit_field_location">Location</string>
-    <string name="edit_field_deadline">Deadline (dd/mm/yyyy hh:mm, optional)</string>
-    <string name="edit_bad_date">Use dd/mm/yyyy, optionally followed by hh:mm.</string>
+    <string name="edit_field_deadline">Registration deadline (optional)</string>
 
     <string name="field_title">title</string>
     <string name="field_time">time</string>
@@ -310,4 +309,27 @@
     <string name="relative_min">%1$d min ago</string>
     <string name="relative_hours">%1$d h ago</string>
     <string name="relative_days">%1$d days ago</string>
+    <string name="clear">Clear</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_section_checks">Checking &amp; alerts</string>
+    <string name="settings_theme_color">Theme color</string>
+    <string name="settings_theme_default">Phone colors</string>
+    <string name="settings_dark_mode">Dark mode</string>
+    <string name="settings_export">Export data</string>
+    <string name="settings_export_desc">Save sources, events and settings to one file. API keys are not included.</string>
+    <string name="settings_import">Import data</string>
+    <string name="settings_import_desc">Replace everything here with a saved file, then restart.</string>
+    <string name="settings_guide_section">Guides</string>
+    <string name="backup_export_ok">Exported (%1$s).</string>
+    <string name="backup_export_failed">Export failed.</string>
+    <string name="backup_not_ours">This isn\'t a Campus Radar backup.</string>
+    <string name="backup_newer">This backup needs a newer version of the app.</string>
+    <string name="backup_corrupted">This backup is damaged.</string>
+    <string name="backup_restore_confirm">Replace all sources, events and settings here with this backup? The app restarts. Your API keys stay.</string>
+    <string name="backup_restore">Replace</string>
+    <string name="filter_none">No filter</string>
+    <string name="filter_title">Filter</string>
+    <string name="filter_status">Status</string>
+    <string name="edit_field_all_day">All day</string>
 </resources>

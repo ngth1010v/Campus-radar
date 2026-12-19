@@ -56,4 +56,18 @@ class CalendarLayoutTest {
         val (s2, _) = CalendarLayout.transform(1400f, 40f, 1f, 0f, -5f)
         assertEquals(1400f, s2) // pan past the end clamps
     }
+
+    @Test
+    fun regrowKeepsMinutesPerPixelAndTheTimesOnScreen() {
+        // 600 px for 08:00-14:00 (100 px/h); the top moves up 100 px and the grid grows to 700 px.
+        val (s, span) = CalendarLayout.regrow(480f, 360f, 600f, 700f, 100f)
+        assertEquals(420f, s) // one hour more shows above
+        assertEquals(420f, span)
+        // And back.
+        assertEquals(480f to 360f, CalendarLayout.regrow(s, span, 700f, 600f, -100f))
+        // From the top of the day the new start falls before midnight; clamping pins it there.
+        val (s0, span0) = CalendarLayout.regrow(0f, 1440f, 600f, 700f, 100f)
+        assertEquals(-240f, s0)
+        assertEquals(0f to 1440f, CalendarLayout.clampWindow(s0, span0))
+    }
 }

@@ -93,7 +93,7 @@ fun OnboardingScreen() {
             }
             3 -> {
                 Title(stringResource(R.string.onb_ai_title))
-                AiSettings(nav = null, compact = true)
+                AiSettings(compact = true)
                 TextButton(onClick = { keyGuide = true }) { Text(stringResource(R.string.settings_key_guide)) }
                 Nav(onSkip = { step = 4 }, onNext = { step = 4 })
             }

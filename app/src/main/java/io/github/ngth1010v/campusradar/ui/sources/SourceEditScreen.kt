@@ -1,17 +1,14 @@
 package io.github.ngth1010v.campusradar.ui.sources
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -31,6 +27,9 @@ import io.github.ngth1010v.campusradar.data.db.SourceEntity
 import io.github.ngth1010v.campusradar.domain.FetchMode
 import io.github.ngth1010v.campusradar.domain.SourceKind
 import io.github.ngth1010v.campusradar.ui.BackTopBar
+import io.github.ngth1010v.campusradar.ui.ChoiceField
+import io.github.ngth1010v.campusradar.ui.InputField
+import io.github.ngth1010v.campusradar.ui.SwitchField
 import io.github.ngth1010v.campusradar.ui.LocalAppContainer
 import kotlinx.coroutines.launch
 
@@ -62,26 +61,20 @@ private fun EditForm(s: SourceEntity, onSaved: () -> Unit) {
     var hosts by remember { mutableStateOf(s.allowedHosts) }
     var allowHttp by remember { mutableStateOf(s.allowHttp) }
 
-    OutlinedTextField(label, { label = it }, label = { Text(stringResource(R.string.source_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    InputField(label, { label = it }, stringResource(R.string.source_label), Modifier)
     Text(s.url, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 4.dp))
 
-    Group(stringResource(R.string.source_kind))
-    SourceKind.entries.forEach { k -> Radio(kindText(ctx, k), kind == k) { kind = k } }
-
-    Group(stringResource(R.string.source_fetch_mode))
-    listOf(FetchMode.AUTO to R.string.mode_AUTO, FetchMode.STATIC to R.string.mode_STATIC, FetchMode.WEBVIEW to R.string.mode_WEBVIEW)
-        .forEach { (m, res) -> Radio(stringResource(res), mode == m) { mode = m } }
-
-    Group(stringResource(R.string.source_interval))
-    listOf(60 to R.string.interval_1h, 180 to R.string.interval_3h, 360 to R.string.interval_6h)
-        .forEach { (m, res) -> Radio(stringResource(res), interval == m) { interval = m } }
+    ChoiceField(stringResource(R.string.source_kind), SourceKind.entries, kind, { kindText(ctx, it) }) { kind = it }
+    val modes = mapOf(FetchMode.AUTO to R.string.mode_AUTO, FetchMode.STATIC to R.string.mode_STATIC, FetchMode.WEBVIEW to R.string.mode_WEBVIEW)
+    ChoiceField(stringResource(R.string.source_fetch_mode), modes.keys.toList(), mode, { stringResource(modes.getValue(it)) }) { mode = it }
+    ChoiceField(stringResource(R.string.source_interval), Intervals.keys.toList(), interval, { Intervals[it]?.let { r -> stringResource(r) } ?: "$it min" }) { interval = it }
 
     OutlinedTextField(include, { include = it }, label = { Text(stringResource(R.string.source_include)) }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
     OutlinedTextField(exclude, { exclude = it }, label = { Text(stringResource(R.string.source_exclude)) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-    CheckRow(stringResource(R.string.source_send_all), sendAll) { sendAll = it }
-    CheckRow(stringResource(R.string.source_local_only), localOnly) { localOnly = it }
-    OutlinedTextField(hosts, { hosts = it }, label = { Text(stringResource(R.string.source_allowed_hosts)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-    if (s.url.startsWith("http://")) CheckRow(stringResource(R.string.source_allow_http), allowHttp) { allowHttp = it }
+    SwitchField(stringResource(R.string.source_send_all), sendAll) { sendAll = it }
+    SwitchField(stringResource(R.string.source_local_only), localOnly) { localOnly = it }
+    InputField(hosts, { hosts = it }, stringResource(R.string.source_allowed_hosts))
+    if (s.url.startsWith("http://")) SwitchField(stringResource(R.string.source_allow_http), allowHttp) { allowHttp = it }
 
     Button(
         onClick = {
@@ -103,13 +96,5 @@ private fun EditForm(s: SourceEntity, onSaved: () -> Unit) {
     ) { Text(stringResource(R.string.save)) }
 }
 
-@Composable
-private fun Group(title: String) = Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-
-@Composable
-private fun Radio(text: String, selected: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().selectable(selected, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected, onClick = onClick)
-        Text(text)
-    }
-}
+/** Check intervals offered for a source, minutes to label. */
+val Intervals = linkedMapOf(60 to R.string.interval_1h, 180 to R.string.interval_3h, 360 to R.string.interval_6h)

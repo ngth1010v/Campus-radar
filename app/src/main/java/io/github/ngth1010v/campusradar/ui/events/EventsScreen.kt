@@ -11,12 +11,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.painterResource
+import io.github.ngth1010v.campusradar.ui.InputField
+import io.github.ngth1010v.campusradar.ui.SegmentedTabs
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -146,11 +152,10 @@ fun EventsScreen(nav: Navigator, goToSettings: () -> Unit, goToSources: () -> Un
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val banners by vm.banners.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = tab) {
-            listOf(R.string.tab_waiting, R.string.tab_upcoming, R.string.tab_all).forEachIndexed { i, res ->
-                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(res)) })
-            }
-        }
+        SegmentedTabs(
+            listOf(R.string.tab_waiting, R.string.tab_upcoming, R.string.tab_all).map { stringResource(it) }, tab, { tab = it },
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
         BannerStack(banners, goToSettings, goToSources, onFix = { nav.push(Route.OemGuide) })
         val open = { id: Long -> nav.push(Route.Detail(id)) }
         when (tab) {
@@ -177,25 +182,56 @@ private fun BannerStack(b: Banners, goToSettings: () -> Unit, goToSources: () ->
     else if (b.queue > 0) Banner(stringResource(R.string.banner_queue, b.queue))
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+private val Statuses = listOf(null to R.string.filter_all, Decision.PENDING to R.string.filter_pending,
+    Decision.ACCEPTED to R.string.filter_accepted, Decision.DECLINED to R.string.filter_declined)
+
 @Composable
 private fun AllTab(vm: EventsViewModel, open: (Long) -> Unit) {
     val q by vm.query.collectAsStateWithLifecycle()
     val f by vm.filter.collectAsStateWithLifecycle()
     val rows by vm.all.collectAsStateWithLifecycle()
+    var editing by remember { mutableStateOf(false) }
     Column {
-        OutlinedTextField(
-            value = q, onValueChange = { vm.query.value = it }, singleLine = true,
-            placeholder = { Text(stringResource(R.string.search_hint)) },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-        )
-        FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(null to R.string.filter_all, Decision.PENDING to R.string.filter_pending,
-                Decision.ACCEPTED to R.string.filter_accepted, Decision.DECLINED to R.string.filter_declined).forEach { (d, res) ->
-                FilterChip(selected = f == d, onClick = { vm.filter.value = d }, label = { Text(stringResource(res)) })
-            }
-        }
+        FilterBar(q, f, onOpen = { editing = true })
         EventList(rows, stringResource(R.string.empty_all), open, decisionRow = false, vm = vm)
+    }
+    if (editing) FilterSheet(vm, q, f, onDismiss = { editing = false })
+}
+
+/** The current filter on the left (or "No filter"), the filter button on the right (Outgo's History row). */
+@Composable
+private fun FilterBar(q: String, f: Decision?, onOpen: () -> Unit) {
+    val empty = q.isBlank() && f == null
+    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (empty) Text(stringResource(R.string.filter_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            f?.let { d -> Chip(stringResource(Statuses.first { it.first == d }.second)) }
+            if (q.isNotBlank()) Text("“${q.trim()}”", style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        IconButton(onClick = onOpen, modifier = Modifier.size(32.dp)) {
+            Icon(
+                painterResource(R.drawable.ph_funnel_simple), stringResource(R.string.filter_title), Modifier.size(16.dp),
+                tint = if (empty) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FilterSheet(vm: EventsViewModel, q: String, f: Decision?, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.filter_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                TextButton(onClick = { vm.query.value = ""; vm.filter.value = null }) { Text(stringResource(R.string.clear)) }
+            }
+            InputField(q, { vm.query.value = it }, stringResource(R.string.search_hint), Modifier, trailingIcon = {
+                Icon(painterResource(R.drawable.ph_magnifying_glass), null, Modifier.size(18.dp))
+            })
+            Text(stringResource(R.string.filter_status), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
+            SegmentedTabs(Statuses.map { stringResource(it.second) }, Statuses.indexOfFirst { it.first == f }, { vm.filter.value = Statuses[it].first })
+        }
     }
 }
 

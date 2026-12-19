@@ -46,6 +46,9 @@ import io.github.ngth1010v.campusradar.domain.EventFields
 import io.github.ngth1010v.campusradar.domain.VN_ZONE
 import io.github.ngth1010v.campusradar.domain.toVnDateTime
 import io.github.ngth1010v.campusradar.ui.BackTopBar
+import io.github.ngth1010v.campusradar.ui.DateTimeField
+import io.github.ngth1010v.campusradar.ui.InputField
+import io.github.ngth1010v.campusradar.ui.SwitchField
 import io.github.ngth1010v.campusradar.ui.CalendarSetupFlow
 import io.github.ngth1010v.campusradar.ui.Chip
 import io.github.ngth1010v.campusradar.ui.LabeledValue
@@ -60,7 +63,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -234,49 +236,31 @@ private fun CalendarSection(e: EventEntity, onUpdate: () -> Unit) {
     }
 }
 
-private val inputFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
-private val inputDate = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-
-private fun Long.toInput(allDay: Boolean) = toVnDateTime().let { if (allDay) it.format(inputDate) else it.format(inputFormat) }
-
-/** "" → null; "dd/MM/yyyy" → all-day; "dd/MM/yyyy HH:mm" → timed. Throws on anything else. */
-private fun parseInput(s: String): Pair<LocalDateTime, Boolean>? {
-    val t = s.trim()
-    if (t.isEmpty()) return null
-    return if (t.length <= 10) LocalDate.parse(t, inputDate).atStartOfDay() to true else LocalDateTime.parse(t, inputFormat) to false
-}
-
 @Composable
 private fun EditDialog(e: EventEntity, onDismiss: () -> Unit, onSave: (EventFields) -> Unit) {
     var title by remember { mutableStateOf(e.title) }
-    var start by remember { mutableStateOf(e.startAt?.toInput(e.allDay).orEmpty()) }
-    var end by remember { mutableStateOf(e.endAt?.toInput(e.allDay).orEmpty()) }
+    var allDay by remember { mutableStateOf(e.allDay) }
+    var start by remember { mutableStateOf(e.startAt?.toVnDateTime()) }
+    var end by remember { mutableStateOf(e.endAt?.toVnDateTime()) }
     var location by remember { mutableStateOf(e.location.orEmpty()) }
-    var deadline by remember { mutableStateOf(e.regDeadlineAt?.toInput(false).orEmpty()) }
-    var error by remember { mutableStateOf(false) }
+    var deadline by remember { mutableStateOf(e.regDeadlineAt?.toVnDateTime()) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.edit_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.edit_field_title)) })
-                OutlinedTextField(start, { start = it }, label = { Text(stringResource(R.string.edit_field_start)) }, singleLine = true)
-                OutlinedTextField(end, { end = it }, label = { Text(stringResource(R.string.edit_field_end)) }, singleLine = true)
-                OutlinedTextField(location, { location = it }, label = { Text(stringResource(R.string.edit_field_location)) })
-                OutlinedTextField(deadline, { deadline = it }, label = { Text(stringResource(R.string.edit_field_deadline)) }, singleLine = true)
-                if (error) Text(stringResource(R.string.edit_bad_date), color = MaterialTheme.colorScheme.error)
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                InputField(title, { title = it }, stringResource(R.string.edit_field_title))
+                SwitchField(stringResource(R.string.edit_field_all_day), allDay) { allDay = it }
+                DateTimeField(stringResource(R.string.edit_field_start), start, withTime = !allDay) { start = it }
+                DateTimeField(stringResource(R.string.edit_field_end), end, withTime = !allDay, from = start) { end = it }
+                InputField(location, { location = it }, stringResource(R.string.edit_field_location))
+                DateTimeField(stringResource(R.string.edit_field_deadline), deadline, withTime = true, from = start) { deadline = it }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                try {
-                    val s = parseInput(start)
-                    val en = parseInput(end)
-                    val d = parseInput(deadline)
-                    onSave(EventFields(title.trim().ifEmpty { e.title }, s?.first, en?.first, s?.second ?: false, location.trim().ifEmpty { null }, d?.first, e.regUrl))
-                } catch (ex: Exception) {
-                    error = true
-                }
+                fun LocalDateTime.day() = if (allDay) toLocalDate().atStartOfDay() else this
+                onSave(EventFields(title.trim().ifEmpty { e.title }, start?.day(), end?.day(), allDay && start != null, location.trim().ifEmpty { null }, deadline, e.regUrl))
             }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

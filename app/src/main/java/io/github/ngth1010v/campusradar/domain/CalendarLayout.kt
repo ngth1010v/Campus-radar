@@ -123,4 +123,20 @@ object CalendarLayout {
         val newStart = (focusMin - focusFrac * newSpan - panFrac * newSpan).coerceIn(0f, DAY_MIN - newSpan)
         return newStart to newSpan
     }
+
+    /**
+     * The window after the grid's top edge moves up by [topShiftPx] and its height goes from [fromHeightPx]
+     * to [toHeightPx], keeping every time at the same screen height (same minutes per pixel, same offset).
+     * Not clamped: the start can fall before 00:00; see [clampWindow].
+     */
+    fun regrow(startMin: Float, spanMin: Float, fromHeightPx: Float, toHeightPx: Float, topShiftPx: Float): Pair<Float, Float> {
+        val pxPerMin = fromHeightPx / spanMin
+        return (startMin - topShiftPx / pxPerMin) to toHeightPx / pxPerMin
+    }
+
+    /** [startMin]/[spanMin] moved and cut to fit inside the day. */
+    fun clampWindow(startMin: Float, spanMin: Float): Pair<Float, Float> {
+        val span = spanMin.coerceIn(MIN_SPAN_MIN, DAY_MIN.toFloat())
+        return startMin.coerceIn(0f, DAY_MIN - span) to span
+    }
 }
