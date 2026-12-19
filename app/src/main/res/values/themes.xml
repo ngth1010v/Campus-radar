@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws everything; this only removes the platform action bar. -->
+    <style name="Theme.CampusRadar" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- Cold-start theme: paints the window background before Compose's first frame. -->
+    <style name="Theme.CampusRadar.Starting" parent="Theme.CampusRadar">
+        <item name="android:windowBackground">@color/starting_window_background</item>
+    </style>
+</resources>
