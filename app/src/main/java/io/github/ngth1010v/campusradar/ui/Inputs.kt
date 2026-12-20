@@ -44,7 +44,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -94,16 +96,16 @@ fun SegmentedTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit,
     }
 }
 
-/** An on/off input: [label] on the left, a switch on the right, in a bordered box; the whole box toggles. */
+/** An on/off input: [label] on the left, a switch on the right, in a box ([bordered] or plain, like a settings row); the whole box toggles. */
 @Composable
-fun SwitchField(label: String, checked: Boolean, modifier: Modifier = FieldGap, enabled: Boolean = true, onCheckedChange: (Boolean) -> Unit) {
-    val shape = OutlinedTextFieldDefaults.shape
+fun SwitchField(label: String, checked: Boolean, modifier: Modifier = FieldGap, enabled: Boolean = true, bordered: Boolean = true, onCheckedChange: (Boolean) -> Unit) {
+    val shape = if (bordered) OutlinedTextFieldDefaults.shape else MaterialTheme.shapes.small
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth().heightIn(min = FieldHeight).clip(shape)
-            .border(OutlinedTextFieldDefaults.UnfocusedBorderThickness, MaterialTheme.colorScheme.outline, shape)
+            .then(if (bordered) Modifier.border(OutlinedTextFieldDefaults.UnfocusedBorderThickness, MaterialTheme.colorScheme.outline, shape) else Modifier)
             .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = if (bordered) 16.dp else 0.dp, end = if (bordered) 12.dp else 0.dp, top = 6.dp, bottom = 6.dp),
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
@@ -154,13 +156,14 @@ fun InputField(
 
 /** A bordered row with a small [label] on its top-left border showing [value]; a tap calls [onClick]. */
 @Composable
-fun PickerField(label: String, value: String, onClick: () -> Unit, modifier: Modifier = FieldGap, icon: Int = R.drawable.ph_caret_down) {
-    Box(modifier) {
+fun PickerField(label: String, value: String, onClick: () -> Unit, modifier: Modifier = FieldGap, icon: Int = R.drawable.ph_caret_down, enabled: Boolean = true) {
+    // ModulateAlpha: an offscreen layer would clip the label sitting on the top border.
+    Box(modifier.graphicsLayer(alpha = if (enabled) 1f else 0.38f, compositingStrategy = CompositingStrategy.ModulateAlpha)) {
         InputField(value, {}, label, Modifier, readOnly = true, trailingIcon = {
             Icon(painterResource(icon), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         })
         // Over the field: the read-only text would otherwise take the tap and show a cursor.
-        Box(Modifier.matchParentSize().clip(OutlinedTextFieldDefaults.shape).clickable(onClick = onClick))
+        Box(Modifier.matchParentSize().clip(OutlinedTextFieldDefaults.shape).clickable(enabled = enabled, onClick = onClick))
     }
 }
 

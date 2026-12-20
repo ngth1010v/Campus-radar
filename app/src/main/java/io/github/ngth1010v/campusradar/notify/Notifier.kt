@@ -156,7 +156,8 @@ class Notifier(
                     .addAction(0, context.getString(R.string.action_yes),
                         if (calendarReady) action(NotificationActionReceiver.YES, e.id) else openApp(e.id, accept = true))
                     .addAction(0, context.getString(R.string.action_no), action(NotificationActionReceiver.NO, e.id))
-                    .addAction(0, context.getString(R.string.action_later), action(NotificationActionReceiver.LATER, e.id))
+                    // Later opens the event so the user picks how long to wait.
+                    .addAction(0, context.getString(R.string.action_later), openApp(e.id, later = true))
             }
             post(e.id.toInt(), b)
             events.update(e.copy(notified = true))
@@ -187,12 +188,13 @@ class Notifier(
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun openApp(eventId: Long, accept: Boolean = false): PendingIntent = PendingIntent.getActivity(
-        context, (eventId * 8 + if (accept) 7 else 6).toInt(),
+    private fun openApp(eventId: Long, accept: Boolean = false, later: Boolean = false): PendingIntent = PendingIntent.getActivity(
+        context, (eventId * 8 + if (accept) 7 else if (later) 4 else 6).toInt(),
         Intent(context, MainActivity::class.java)
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             .putExtra(MainActivity.EXTRA_EVENT_ID, eventId)
-            .putExtra(MainActivity.EXTRA_ACCEPT, accept),
+            .putExtra(MainActivity.EXTRA_ACCEPT, accept)
+            .putExtra(MainActivity.EXTRA_LATER, later),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -236,7 +238,7 @@ class Notifier(
         const val KIND_QUIET = "QUIET"
         private const val GROUP_NEW = "new_events"
         private val ACTIONS = listOf(
-            NotificationActionReceiver.YES, NotificationActionReceiver.NO, NotificationActionReceiver.LATER, NotificationActionReceiver.UPDATE_CAL,
+            NotificationActionReceiver.YES, NotificationActionReceiver.NO, NotificationActionReceiver.UPDATE_CAL,
         )
         private const val SUMMARY_ID = Int.MAX_VALUE - 1
         private const val CHANGE_OFFSET = 1_000_000

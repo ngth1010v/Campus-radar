@@ -22,6 +22,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.Box
+import io.github.ngth1010v.campusradar.ui.detail.LaterMenu
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import io.github.ngth1010v.campusradar.ui.InputField
@@ -143,7 +145,7 @@ class EventsViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     fun decline(id: Long) = viewModelScope.launch { c.eventRepository.decline(id) }
-    fun later(id: Long) = viewModelScope.launch { c.eventRepository.snooze(id) }
+    fun later(id: Long, minutes: Int) = viewModelScope.launch { c.eventRepository.snooze(id, minutes) }
 
     private fun EventEntity.toRow(src: List<SourceEntity>) = EventRow(
         id = id, title = title, line = EventFormat.line(this), source = src.firstOrNull { it.id == sourceId }?.label.orEmpty(),
@@ -284,7 +286,11 @@ private fun EventRowItem(row: EventRow, open: (Long) -> Unit, decisionRow: Boole
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 8.dp)) {
                 FilledTonalButton(onClick = { vm.accept(row.id) { open(row.id) } }) { Text(stringResource(R.string.action_yes)) }
                 TextButton(onClick = { vm.decline(row.id) }) { Text(stringResource(R.string.action_no)) }
-                TextButton(onClick = { vm.later(row.id) }) { Text(stringResource(R.string.action_later)) }
+                Box {
+                    var laterMenu by remember { mutableStateOf(false) }
+                    TextButton(onClick = { laterMenu = true }) { Text(stringResource(R.string.action_later)) }
+                    LaterMenu(laterMenu, { laterMenu = false }) { vm.later(row.id, it) }
+                }
             }
         }
     } }

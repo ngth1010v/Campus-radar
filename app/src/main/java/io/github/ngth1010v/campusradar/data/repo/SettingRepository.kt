@@ -24,7 +24,6 @@ class SettingRepository(private val dao: SettingDao) {
         const val QUIET_ENABLED = "quiet_enabled"
         const val QUIET_START_MIN = "quiet_start_min"
         const val QUIET_END_MIN = "quiet_end_min"
-        const val LATER_MIN = "later_min"
         const val DEADLINE_LEAD_H = "deadline_lead_h"
         const val EVENT_LEAD_MIN = "event_lead_min"
         const val LAST_SYNC_OK_AT = "last_sync_ok_at"
@@ -33,6 +32,8 @@ class SettingRepository(private val dao: SettingDao) {
         const val LOCALE = "locale"
         const val THEME_COLOR = "theme_color"
         const val THEME_MODE = "theme_mode"
+        /** Comma-separated ARGB ints, newest first: the color sheet's "My custom colors". */
+        const val CUSTOM_COLORS = "custom_colors"
     }
 
     object Defaults {
@@ -43,7 +44,6 @@ class SettingRepository(private val dao: SettingDao) {
         const val DAILY_BUDGET = 15
         const val QUIET_START_MIN = 22 * 60
         const val QUIET_END_MIN = 7 * 60
-        const val LATER_MIN = 180
         const val DEADLINE_LEAD_H = 24
         const val EVENT_LEAD_MIN = 60
         const val CONSENT_VERSION = "1"

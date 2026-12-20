@@ -52,19 +52,21 @@ import io.github.ngth1010v.campusradar.data.repo.SettingRepository.Keys
 import io.github.ngth1010v.campusradar.ui.detail.EventDetailScreen
 import io.github.ngth1010v.campusradar.ui.events.EventsScreen
 import io.github.ngth1010v.campusradar.ui.onboarding.OnboardingScreen
+import io.github.ngth1010v.campusradar.ui.settings.AiSettingsScreen
 import io.github.ngth1010v.campusradar.ui.settings.SettingsScreen
 import io.github.ngth1010v.campusradar.ui.sources.SourceEditScreen
 import io.github.ngth1010v.campusradar.ui.sources.SourcesScreen
 import kotlinx.coroutines.flow.StateFlow
 
 sealed interface Route {
-    data class Detail(val id: Long, val accept: Boolean = false) : Route
+    data class Detail(val id: Long, val accept: Boolean = false, val later: Boolean = false) : Route
+    data object AiSettings : Route
     data class SourceEdit(val id: Long) : Route
 }
 
 /** What a notification tap or a share asked the app to open. */
 sealed interface LaunchRequest {
-    data class OpenEvent(val id: Long, val accept: Boolean) : LaunchRequest
+    data class OpenEvent(val id: Long, val accept: Boolean, val later: Boolean) : LaunchRequest
     data class AddUrl(val url: String) : LaunchRequest
 }
 
@@ -105,7 +107,7 @@ private fun Main(launch: StateFlow<LaunchRequest?>, consume: () -> Unit) {
     val request by launch.collectAsState()
     LaunchedEffect(request) {
         when (val r = request) {
-            is LaunchRequest.OpenEvent -> if (r.id >= 0) nav.push(Route.Detail(r.id, r.accept)) else tab = 0
+            is LaunchRequest.OpenEvent -> if (r.id >= 0) nav.push(Route.Detail(r.id, r.accept, r.later)) else tab = 0
             is LaunchRequest.AddUrl -> { tab = Tab.SOURCES.ordinal; addUrl = r.url }
             null -> return@LaunchedEffect
         }
@@ -119,8 +121,9 @@ private fun Main(launch: StateFlow<LaunchRequest?>, consume: () -> Unit) {
     val top = nav.stack.lastOrNull()
     if (top != null) {
         when (top) {
-            is Route.Detail -> EventDetailScreen(top.id, top.accept, onBack = nav::pop)
+            is Route.Detail -> EventDetailScreen(top.id, top.accept, top.later, onBack = nav::pop)
             is Route.SourceEdit -> SourceEditScreen(top.id, onBack = nav::pop)
+            Route.AiSettings -> AiSettingsScreen(onBack = nav::pop)
         }
         return
     }

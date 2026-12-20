@@ -94,9 +94,9 @@ class EventRepository(
         notifier.cancelAllReminders(id)
     }
 
-    suspend fun snooze(id: Long, minutes: Int? = null) {
+    suspend fun snooze(id: Long, minutes: Int) {
         val e = dao.get(id) ?: return
-        val until = clock() + (minutes ?: settings.getInt(SettingRepository.Keys.LATER_MIN, SettingRepository.Defaults.LATER_MIN)) * 60_000L
+        val until = clock() + minutes * 60_000L
         dao.update(e.copy(decision = Decision.SNOOZED, snoozedUntil = until, updatedAt = clock()))
         notifier.cancel(id)
         notifier.remindAt(Notifier.KIND_SNOOZE, id, until)

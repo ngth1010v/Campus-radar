@@ -224,16 +224,11 @@
     <string name="settings_base_url_warning">Chỉ địa chỉ https://, hoặc máy tính trong mạng nhà bạn.</string>
     <string name="settings_budget">Giới hạn AI mỗi ngày (lượt gọi)</string>
     <string name="settings_usage_today">Hôm nay đã dùng: %1$d lượt</string>
-    <string name="settings_calendar">Lịch</string>
     <string name="settings_calendar_choose">Chọn lịch</string>
-    <string name="settings_calendar_none">Chưa chọn</string>
     <string name="settings_notifications">Thông báo</string>
-    <string name="settings_quiet">Giờ yên lặng (22:00–07:00): giữ thông báo sự kiện mới đến sáng</string>
-    <string name="settings_later">\"Để sau\" chờ</string>
+    <string name="settings_quiet">Giờ yên lặng</string>
     <string name="settings_system_notifications">Cài đặt thông báo của hệ thống</string>
     <string name="settings_background">Kiểm tra nền</string>
-    <string name="settings_background_help">Trợ giúp: kiểm tra bị trễ hoặc không chạy</string>
-    <string name="settings_last_check">Lần kiểm tra nền gần nhất: %1$s</string>
     <string name="settings_language">Ngôn ngữ</string>
     <string name="lang_system">Theo điện thoại</string>
     <string name="lang_en">English</string>
@@ -329,4 +324,18 @@
     <string name="filter_title">Lọc</string>
     <string name="filter_status">Trạng thái</string>
     <string name="edit_field_all_day">Cả ngày</string>
+    <string name="later_1h">Sau 1 giờ</string>
+    <string name="settings_ai_desc">Dịch vụ, khóa, mô hình và giới hạn hằng ngày</string>
+    <string name="settings_quiet_on">%1$s–%2$s: giữ thông báo sự kiện mới đến khi hết giờ</string>
+    <string name="settings_quiet_off">Tắt</string>
+    <string name="settings_quiet_enable">Bật giờ yên lặng</string>
+    <string name="settings_quiet_from">Từ</string>
+    <string name="settings_quiet_to">Đến</string>
+    <string name="choose_color">Chọn màu</string>
+    <string name="color_palette">Bảng màu</string>
+    <string name="color_custom">Tùy chỉnh</string>
+    <string name="color_hue">Sắc độ</string>
+    <string name="color_saturation_value">Độ bão hòa và độ sáng</string>
+    <string name="color_recent">Màu tùy chỉnh của tôi</string>
+    <string name="color_edit">Sửa</string>
 </resources>

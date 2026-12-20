@@ -36,10 +36,6 @@ private val Dark = darkColorScheme(
     secondary = Color(0xFFB3CAD3), tertiary = Color(0xFFFFB951),
 )
 
-/** The theme colors Settings offers, after "phone colors" (null). No reds or yellows: they read as warnings. */
-val ThemeSwatches = listOf(0xFF0E5F7A, 0xFF1565C0, 0xFF3F51B5, 0xFF7B1FA2, 0xFFC2185B, 0xFF2E7D32, 0xFF00796B, 0xFF795548, 0xFF546E7A)
-    .map { it.toInt() }
-
 /** Whether the app draws dark: the Settings pick, or the phone's mode while it follows the phone. */
 @Composable
 fun isAppInDarkTheme(): Boolean = when (ThemePrefs.mode) {

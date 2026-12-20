@@ -1,48 +1,33 @@
 package io.github.ngth1010v.campusradar.ui.settings
 
 import android.app.Activity
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import io.github.ngth1010v.campusradar.CampusRadarApp
-import io.github.ngth1010v.campusradar.data.backup.RestoreError
-import io.github.ngth1010v.campusradar.data.backup.RestoreException
-import io.github.ngth1010v.campusradar.ui.ChoiceField
-import io.github.ngth1010v.campusradar.ui.InputField
-import io.github.ngth1010v.campusradar.ui.PickerField
-import io.github.ngth1010v.campusradar.ui.SectionLabel
-import io.github.ngth1010v.campusradar.ui.SettingRow
-import io.github.ngth1010v.campusradar.ui.SwitchField
-import io.github.ngth1010v.campusradar.ui.sources.Intervals
-import io.github.ngth1010v.campusradar.ui.theme.ThemeSwatches
-import io.github.ngth1010v.campusradar.ui.theme.isAppInDarkTheme
-import io.github.ngth1010v.campusradar.util.ThemePrefs
-import java.io.File
-import java.time.LocalDate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,33 +41,44 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.campusradar.BuildConfig
+import io.github.ngth1010v.campusradar.CampusRadarApp
 import io.github.ngth1010v.campusradar.R
-import io.github.ngth1010v.campusradar.calendar.CalendarInfo
+import io.github.ngth1010v.campusradar.data.backup.RestoreError
+import io.github.ngth1010v.campusradar.data.backup.RestoreException
 import io.github.ngth1010v.campusradar.data.repo.SettingRepository.Defaults
 import io.github.ngth1010v.campusradar.data.repo.SettingRepository.Keys
+import io.github.ngth1010v.campusradar.di.AppContainer
 import io.github.ngth1010v.campusradar.llm.ExtractionRequest
 import io.github.ngth1010v.campusradar.llm.LlmResult
 import io.github.ngth1010v.campusradar.llm.OpenAiCompatProvider
 import io.github.ngth1010v.campusradar.llm.ProviderId
-import io.github.ngth1010v.campusradar.ui.CalendarSetupFlow
-import io.github.ngth1010v.campusradar.ui.ScreenHeader
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import io.github.ngth1010v.campusradar.ui.BackTopBar
+import io.github.ngth1010v.campusradar.ui.ChoiceField
+import io.github.ngth1010v.campusradar.ui.ColorPickerSheet
+import io.github.ngth1010v.campusradar.ui.InputField
 import io.github.ngth1010v.campusradar.ui.LocalAppContainer
 import io.github.ngth1010v.campusradar.ui.Navigator
-import io.github.ngth1010v.campusradar.di.AppContainer
-import io.github.ngth1010v.campusradar.ui.guide.Guide
-import io.github.ngth1010v.campusradar.ui.guide.GuideDialog
+import io.github.ngth1010v.campusradar.ui.PickerField
+import io.github.ngth1010v.campusradar.ui.Route
+import io.github.ngth1010v.campusradar.ui.ScreenHeader
+import io.github.ngth1010v.campusradar.ui.SectionLabel
+import io.github.ngth1010v.campusradar.ui.SettingRow
+import io.github.ngth1010v.campusradar.ui.SwitchField
 import io.github.ngth1010v.campusradar.ui.guide.GuideMenuDialog
 import io.github.ngth1010v.campusradar.ui.openUrl
-import io.github.ngth1010v.campusradar.ui.relativeTime
+import io.github.ngth1010v.campusradar.ui.theme.isAppInDarkTheme
 import io.github.ngth1010v.campusradar.util.LocalePrefs
+import io.github.ngth1010v.campusradar.util.ThemePrefs
+import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 // Placeholder: the privacy policy site is not built yet.
@@ -90,12 +86,8 @@ const val PRIVACY_URL = "https://ngth1010v.github.io/Campus-radar/privacy"
 
 @Composable
 fun SettingsScreen(nav: Navigator) {
-    val c = LocalAppContainer.current
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var guide by remember { mutableStateOf<Guide?>(null) }
     var guideMenu by remember { mutableStateOf(false) }
-    guide?.let { GuideDialog(it) { guide = null } }
     if (guideMenu) GuideMenuDialog { guideMenu = false }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
       ScreenHeader(stringResource(R.string.nav_settings))
@@ -103,31 +95,19 @@ fun SettingsScreen(nav: Navigator) {
         SectionLabel(stringResource(R.string.settings_section_general))
         GeneralSettings()
 
-        Divider()
-        SectionLabel(stringResource(R.string.settings_section_data))
-        DataSettings()
-
-        Divider()
+        SectionDivider()
         SectionLabel(stringResource(R.string.settings_section_checks))
-        AiSettings()
-        CalendarSetting()
-        val lastOk by remember { c.settingRepository.observe(Keys.LAST_SYNC_OK_AT) }.collectAsState(initial = null)
-        SettingRow(
-            stringResource(R.string.settings_last_check, relativeTime(ctx, lastOk?.toLongOrNull())),
-            stringResource(R.string.settings_background_help),
-            onClick = { guide = Guide.BATTERY },
-        )
-        val quiet by remember { c.settingRepository.observeBool(Keys.QUIET_ENABLED, true) }.collectAsState(initial = true)
-        SwitchField(stringResource(R.string.settings_quiet), quiet) { v -> scope.launch { c.settingRepository.put(Keys.QUIET_ENABLED, v) } }
-        val later by remember { c.settingRepository.observeInt(Keys.LATER_MIN, Defaults.LATER_MIN) }.collectAsState(initial = Defaults.LATER_MIN)
-        ChoiceField(stringResource(R.string.settings_later), Intervals.keys.toList(), later, { Intervals[it]?.let { r -> stringResource(r) } ?: "$it min" }) { m ->
-            scope.launch { c.settingRepository.put(Keys.LATER_MIN, m) }
-        }
+        SettingRow(stringResource(R.string.settings_ai), stringResource(R.string.settings_ai_desc), onClick = { nav.push(Route.AiSettings) })
+        QuietHours()
         SettingRow(stringResource(R.string.settings_system_notifications), null, onClick = {
             ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
         })
 
-        Divider()
+        SectionDivider()
+        SectionLabel(stringResource(R.string.settings_section_data))
+        DataSettings()
+
+        SectionDivider()
         SectionLabel(stringResource(R.string.settings_about))
         SettingRow(stringResource(R.string.guide_menu_title), null, onClick = { guideMenu = true })
         SettingRow(stringResource(R.string.settings_policy), PRIVACY_URL.removePrefix("https://"), onClick = { openUrl(ctx, PRIVACY_URL) })
@@ -136,8 +116,19 @@ fun SettingsScreen(nav: Navigator) {
     }
 }
 
+/** The AI settings, pushed from the Settings tab. */
 @Composable
-private fun Divider() = Spacer(Modifier.height(32.dp))
+fun AiSettingsScreen(onBack: () -> Unit) {
+    Scaffold(topBar = { BackTopBar(stringResource(R.string.settings_ai), onBack) }) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 32.dp)) {
+            AiSettings()
+        }
+    }
+}
+
+/** Solid line between sections, as in Outgo. */
+@Composable
+private fun SectionDivider() = HorizontalDivider(Modifier.padding(vertical = 16.dp))
 
 /** Language, theme color, dark mode. All three live in SharedPreferences, mirrored into the database for backups. */
 @Composable
@@ -146,36 +137,103 @@ private fun GeneralSettings() {
     val ctx = LocalContext.current
     val mirror = { (ctx.applicationContext as CampusRadarApp).appScope.launch { c.mirrorPrefsToDatabase() } }
     val langs = mapOf("" to R.string.lang_system, "vi" to R.string.lang_vi, "en" to R.string.lang_en)
-    ChoiceField(stringResource(R.string.settings_language), langs.keys.toList(), LocalePrefs.get(ctx), { stringResource(langs.getValue(it)) }) { tag ->
-        LocalePrefs.set(ctx, tag)
-        mirror()
-        (ctx as? Activity)?.recreate()
+    val current = LocalePrefs.get(ctx)
+    var langOpen by remember { mutableStateOf(false) }
+    SettingRow(stringResource(R.string.settings_language), stringResource(langs[current] ?: R.string.lang_system), onClick = { langOpen = true })
+    if (langOpen) AlertDialog(
+        onDismissRequest = { langOpen = false },
+        title = { Text(stringResource(R.string.settings_language)) },
+        text = {
+            Column {
+                langs.forEach { (tag, label) ->
+                    val pick = {
+                        langOpen = false
+                        if (tag != current) {
+                            LocalePrefs.set(ctx, tag)
+                            mirror()
+                            (ctx as? Activity)?.recreate()
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(onClick = pick), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(tag == current, onClick = pick)
+                        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = { langOpen = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+
+    var colorOpen by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.settings_theme_color), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Box(
+            Modifier.padding(end = 12.dp).size(32.dp)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+        )
+        OutlinedButton(onClick = { colorOpen = true }) { Text(stringResource(R.string.choose_color), maxLines = 1) }
     }
-    Text(stringResource(R.string.settings_theme_color), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
-    ThemeSwatchRow(ThemePrefs.color) { ThemePrefs.save(ctx, it); mirror() }
-    SwitchField(stringResource(R.string.settings_dark_mode), isAppInDarkTheme(), Modifier.padding(top = 12.dp)) { dark ->
+    if (colorOpen) ColorPickerSheet(
+        ThemePrefs.color, { ThemePrefs.save(ctx, it); mirror(); colorOpen = false }, { colorOpen = false },
+        stringResource(R.string.settings_theme_default),
+    )
+
+    SwitchField(stringResource(R.string.settings_dark_mode), isAppInDarkTheme(), Modifier, bordered = false) { dark ->
         ThemePrefs.saveMode(ctx, if (dark) ThemePrefs.MODE_DARK else ThemePrefs.MODE_LIGHT)
         mirror()
     }
 }
 
-/** "Phone colors" (a rainbow ring) then the preset colors; the picked one carries a tick. */
+private fun hhmm(min: Int) = "%02d:%02d".format(min / 60, min % 60)
+
+/** A row showing the quiet window; a tap opens a dialog to turn it on/off and set its hours. */
 @Composable
-private fun ThemeSwatchRow(selected: Int?, onPick: (Int?) -> Unit) {
-    val rainbow = Brush.sweepGradient(listOf(Color(0xFFE57373), Color(0xFFFFD54F), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFBA68C8), Color(0xFFE57373)))
-    val auto = stringResource(R.string.settings_theme_default)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        (listOf<Int?>(null) + ThemeSwatches).forEach { color ->
-            Box(
-                Modifier.size(36.dp).clip(CircleShape)
-                    .then(if (color == null) Modifier.background(rainbow) else Modifier.background(Color(color)))
-                    .clickable(onClickLabel = auto.takeIf { color == null }) { onPick(color) },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (color == selected) Icon(painterResource(R.drawable.ph_check), null, Modifier.size(18.dp), tint = Color.White)
+private fun QuietHours() {
+    val c = LocalAppContainer.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val repo = c.settingRepository
+    val enabled by remember { repo.observeBool(Keys.QUIET_ENABLED, true) }.collectAsState(initial = true)
+    val start by remember { repo.observeInt(Keys.QUIET_START_MIN, Defaults.QUIET_START_MIN) }.collectAsState(initial = Defaults.QUIET_START_MIN)
+    val end by remember { repo.observeInt(Keys.QUIET_END_MIN, Defaults.QUIET_END_MIN) }.collectAsState(initial = Defaults.QUIET_END_MIN)
+    var open by remember { mutableStateOf(false) }
+    SettingRow(
+        stringResource(R.string.settings_quiet),
+        if (enabled) stringResource(R.string.settings_quiet_on, hhmm(start), hhmm(end)) else stringResource(R.string.settings_quiet_off),
+        onClick = { open = true },
+    )
+    if (!open) return
+    var on by remember { mutableStateOf(enabled) }
+    var from by remember { mutableIntStateOf(start) }
+    var to by remember { mutableIntStateOf(end) }
+    fun pick(value: Int, set: (Int) -> Unit) =
+        TimePickerDialog(ctx, { _, h, m -> set(h * 60 + m) }, value / 60, value % 60, true).show()
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(stringResource(R.string.settings_quiet)) },
+        text = {
+            Column {
+                SwitchField(stringResource(R.string.settings_quiet_enable), on, Modifier, bordered = false) { on = it }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PickerField(stringResource(R.string.settings_quiet_from), hhmm(from), { pick(from) { from = it } }, Modifier.weight(1f).padding(top = 8.dp), enabled = on)
+                    PickerField(stringResource(R.string.settings_quiet_to), hhmm(to), { pick(to) { to = it } }, Modifier.weight(1f).padding(top = 8.dp), enabled = on)
+                }
             }
-        }
-    }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                open = false
+                scope.launch {
+                    repo.put(Keys.QUIET_ENABLED, on)
+                    repo.put(Keys.QUIET_START_MIN, from)
+                    repo.put(Keys.QUIET_END_MIN, to)
+                }
+            }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** Export / import the whole database as one SQLite file, and delete everything. */
@@ -323,18 +381,6 @@ private fun SettingText(label: String, key: String, default: String, numeric: Bo
         label, isError = !valid(v.trim()),
         keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
     )
-}
-
-@Composable
-private fun CalendarSetting() {
-    val c = LocalAppContainer.current
-    val calId by remember { c.settingRepository.observe(Keys.CALENDAR_ID) }.collectAsState(initial = null)
-    var calendars by remember { mutableStateOf<List<CalendarInfo>>(emptyList()) }
-    var picking by remember { mutableStateOf(false) }
-    LaunchedEffect(calId, picking) { calendars = c.calendarGateway.writableCalendars() }
-    val name = calendars.firstOrNull { it.id.toString() == calId }?.let { "${it.name} (${it.account})" }
-    PickerField(stringResource(R.string.settings_calendar), name ?: stringResource(R.string.settings_calendar_none), { picking = true })
-    if (picking) CalendarSetupFlow(onReady = { picking = false }, onDenied = { picking = false }, onDismiss = { picking = false })
 }
 
 @Composable

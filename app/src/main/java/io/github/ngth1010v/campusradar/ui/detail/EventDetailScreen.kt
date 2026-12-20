@@ -73,7 +73,7 @@ import java.time.LocalDateTime
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
+fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, laterOnOpen: Boolean, onBack: () -> Unit) {
     val c = LocalAppContainer.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -108,7 +108,7 @@ fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
         topBar = { BackTopBar(stringResource(R.string.detail_title), onBack) },
         bottomBar = {
             if (e != null) DecisionBar(
-                e, onYes = onYes,
+                e, laterOnOpen, onYes = onYes,
                 onNo = { scope.launch { c.eventRepository.decline(id) } },
                 onLater = { minutes -> scope.launch { c.eventRepository.snooze(id, minutes) } },
                 onUndo = { scope.launch { c.eventRepository.reset(id) } },
@@ -208,8 +208,9 @@ fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
 
 /** "Are you attending?" pinned above the system bar, so the answer is always one tap away. */
 @Composable
-private fun DecisionBar(e: EventEntity, onYes: () -> Unit, onNo: () -> Unit, onLater: (Int) -> Unit, onUndo: () -> Unit) {
-    var laterMenu by remember { mutableStateOf(false) }
+private fun DecisionBar(e: EventEntity, laterOnOpen: Boolean, onYes: () -> Unit, onNo: () -> Unit, onLater: (Int) -> Unit, onUndo: () -> Unit) {
+    // Opened by the notification's Later: ask how long right away.
+    var laterMenu by rememberSaveable { mutableStateOf(laterOnOpen) }
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -224,17 +225,24 @@ private fun DecisionBar(e: EventEntity, onYes: () -> Unit, onNo: () -> Unit, onL
                 OutlinedButton(onClick = onNo, enabled = e.decision != Decision.DECLINED, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_no), maxLines = 1) }
                 Box(Modifier.weight(1f)) {
                     OutlinedButton(onClick = { laterMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_later), maxLines = 1) }
-                    DropdownMenu(expanded = laterMenu, onDismissRequest = { laterMenu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.later_3h)) }, onClick = { laterMenu = false; onLater(180) })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.later_tomorrow)) }, onClick = {
-                            laterMenu = false
-                            val at = LocalDate.now(VN_ZONE).plusDays(1).atTime(7, 30).atZone(VN_ZONE).toInstant().toEpochMilli()
-                            onLater(((at - System.currentTimeMillis()) / 60_000).toInt())
-                        })
-                    }
+                    LaterMenu(laterMenu, { laterMenu = false }, onLater)
                 }
             }
         }
+    }
+}
+
+/** "Later": asks how long to wait each time; [onPick] gets minutes. */
+@Composable
+fun LaterMenu(expanded: Boolean, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(text = { Text(stringResource(R.string.later_1h)) }, onClick = { onDismiss(); onPick(60) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.later_3h)) }, onClick = { onDismiss(); onPick(180) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.later_tomorrow)) }, onClick = {
+            onDismiss()
+            val at = LocalDate.now(VN_ZONE).plusDays(1).atTime(7, 30).atZone(VN_ZONE).toInstant().toEpochMilli()
+            onPick(((at - System.currentTimeMillis()) / 60_000).toInt())
+        })
     }
 }
 

@@ -233,16 +233,11 @@
     <string name="settings_base_url_warning">Only https:// addresses, or a computer on your own network.</string>
     <string name="settings_budget">Daily AI limit (calls)</string>
     <string name="settings_usage_today">Used today: %1$d calls</string>
-    <string name="settings_calendar">Calendar</string>
     <string name="settings_calendar_choose">Choose calendar</string>
-    <string name="settings_calendar_none">Not chosen</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_quiet">Quiet hours (22:00–07:00): hold new-event alerts until morning</string>
-    <string name="settings_later">\"Later\" waits</string>
+    <string name="settings_quiet">Quiet hours</string>
     <string name="settings_system_notifications">System notification settings</string>
     <string name="settings_background">Background checks</string>
-    <string name="settings_background_help">Help: checks are late or missing</string>
-    <string name="settings_last_check">Last background check: %1$s</string>
     <string name="settings_language">Language</string>
     <string name="lang_system">Same as phone</string>
     <string name="lang_en">English</string>
@@ -342,4 +337,18 @@
     <string name="filter_title">Filter</string>
     <string name="filter_status">Status</string>
     <string name="edit_field_all_day">All day</string>
+    <string name="later_1h">In 1 hour</string>
+    <string name="settings_ai_desc">Service, key, model and daily limit</string>
+    <string name="settings_quiet_on">%1$s–%2$s: hold new-event alerts until it ends</string>
+    <string name="settings_quiet_off">Off</string>
+    <string name="settings_quiet_enable">Enable quiet hours</string>
+    <string name="settings_quiet_from">From</string>
+    <string name="settings_quiet_to">To</string>
+    <string name="choose_color">Select color</string>
+    <string name="color_palette">Palette</string>
+    <string name="color_custom">Custom</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation_value">Saturation and brightness</string>
+    <string name="color_recent">My custom colors</string>
+    <string name="color_edit">Edit</string>
 </resources>

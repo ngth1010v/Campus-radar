@@ -7,7 +7,7 @@ import io.github.ngth1010v.campusradar.CampusRadarApp
 import io.github.ngth1010v.campusradar.data.repo.EventRepository
 import kotlinx.coroutines.launch
 
-/** Yes / No / Later / Update calendar straight from the notification, app not opened. */
+/** Yes / No / Update calendar straight from the notification, app not opened. */
 class NotificationActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as CampusRadarApp
@@ -22,7 +22,6 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         app.container.notifier.cancel(id)
                     }
                     NO -> repo.decline(id)
-                    LATER -> repo.snooze(id)
                     UPDATE_CAL -> repo.updateCalendar(id)
                 }
             } finally {
@@ -35,7 +34,6 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val EXTRA_EVENT_ID = "event_id"
         const val YES = "io.github.ngth1010v.campusradar.YES"
         const val NO = "io.github.ngth1010v.campusradar.NO"
-        const val LATER = "io.github.ngth1010v.campusradar.LATER"
         const val UPDATE_CAL = "io.github.ngth1010v.campusradar.UPDATE_CAL"
     }
 }

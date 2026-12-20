@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent?) {
         intent ?: return
         if (intent.hasExtra(EXTRA_EVENT_ID)) {
-            launch.value = LaunchRequest.OpenEvent(intent.getLongExtra(EXTRA_EVENT_ID, -1), intent.getBooleanExtra(EXTRA_ACCEPT, false))
+            launch.value = LaunchRequest.OpenEvent(intent.getLongExtra(EXTRA_EVENT_ID, -1), intent.getBooleanExtra(EXTRA_ACCEPT, false), intent.getBooleanExtra(EXTRA_LATER, false))
         } else if (intent.action == Intent.ACTION_SEND) {
             val url = intent.getStringExtra(Intent.EXTRA_TEXT)?.let { Regex("https?://\\S+").find(it)?.value }
             if (url != null) launch.value = LaunchRequest.AddUrl(url)
@@ -61,5 +61,6 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_EVENT_ID = "event_id"
         const val EXTRA_ACCEPT = "accept"
+        const val EXTRA_LATER = "later"
     }
 }
