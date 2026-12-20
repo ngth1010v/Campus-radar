@@ -40,6 +40,19 @@ private suspend fun post(client: OkHttpClient, url: String, headers: Map<String,
         }
     }
 
+/** GET [url] and pull every [field] out of the objects in the top-level [array]; empty on any failure. */
+private suspend fun listIds(client: OkHttpClient, url: String, headers: Map<String, String>, array: String, field: String = "id", keep: (JsonObject) -> Boolean = { true }): List<String> =
+    withContext(Dispatchers.IO) {
+        val req = Request.Builder().url(url).get().apply { headers.forEach { (k, v) -> header(k, v) } }.build()
+        runCatching {
+            client.newCall(req).execute().use { r ->
+                if (!r.isSuccessful) return@use emptyList()
+                (obj(r.body?.string().orEmpty())?.get(array) as? JsonArray).orEmpty()
+                    .mapNotNull { (it as? JsonObject)?.takeIf(keep)?.get(field)?.jsonPrimitive?.content }
+            }
+        }.getOrDefault(emptyList()).sorted()
+    }
+
 private fun obj(s: String): JsonObject? = runCatching { json.parseToJsonElement(s).jsonObject }.getOrNull()
 
 private fun nextMidnight(zone: ZoneId): Long = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
@@ -55,6 +68,13 @@ class GeminiProvider(
 ) : LlmProvider {
     override val id = ProviderId.GEMINI.name
     override val capabilities = Capabilities(true, 40_000, ZoneId.of("America/Los_Angeles"))
+
+    override suspend fun listModels(): List<String> {
+        val key = apiKey() ?: return emptyList()
+        return listIds(client, "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", mapOf("x-goog-api-key" to key), "models", "name") { m ->
+            (m["supportedGenerationMethods"] as? JsonArray).orEmpty().any { it.jsonPrimitive.content == "generateContent" }
+        }.map { it.removePrefix("models/") }
+    }
 
     override suspend fun extract(request: ExtractionRequest): LlmResult {
         val key = apiKey() ?: return LlmResult.Unavailable
@@ -109,6 +129,13 @@ class OpenAiCompatProvider(
 ) : LlmProvider {
     override val id = ProviderId.OPENAI.name
     override val capabilities = Capabilities(true, 40_000, ZoneId.of("UTC"))
+
+    override suspend fun listModels(): List<String> {
+        val key = apiKey() ?: return emptyList()
+        val base = baseUrl().trimEnd('/')
+        if (!isAllowedBaseUrl(base)) return emptyList()
+        return listIds(client, "$base/models", mapOf("Authorization" to "Bearer $key"), "data")
+    }
 
     override suspend fun extract(request: ExtractionRequest): LlmResult {
         val key = apiKey() ?: return LlmResult.Unavailable
@@ -167,6 +194,11 @@ class AnthropicProvider(
 ) : LlmProvider {
     override val id = ProviderId.ANTHROPIC.name
     override val capabilities = Capabilities(true, 40_000, ZoneId.of("UTC"))
+
+    override suspend fun listModels(): List<String> {
+        val key = apiKey() ?: return emptyList()
+        return listIds(client, "https://api.anthropic.com/v1/models?limit=1000", mapOf("x-api-key" to key, "anthropic-version" to "2026-10-21"), "data")
+    }
 
     override suspend fun extract(request: ExtractionRequest): LlmResult {
         val key = apiKey() ?: return LlmResult.Unavailable

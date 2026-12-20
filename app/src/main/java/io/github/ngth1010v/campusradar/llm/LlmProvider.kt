@@ -29,6 +29,8 @@ interface LlmProvider {
     val id: String
     val capabilities: Capabilities
     suspend fun extract(request: ExtractionRequest): LlmResult
+    /** Model ids the key can use, for the settings picker; empty when unknown or on any error. */
+    suspend fun listModels(): List<String> = emptyList()
 }
 
 enum class ProviderId { GEMINI, OPENAI, ANTHROPIC, DEMO }

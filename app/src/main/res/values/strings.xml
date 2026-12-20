@@ -228,6 +228,11 @@
     <string name="settings_key_bad">The key was rejected.</string>
     <string name="settings_key_error">Couldn\'t test the key (%1$s). It was saved; try again later.</string>
     <string name="settings_key_delete">Delete key</string>
+    <string name="settings_section_supplier">Supplier</string>
+    <string name="settings_section_model">Model &amp; limit</string>
+    <string name="settings_key_current">Current API key: %1$s</string>
+    <string name="settings_model_custom">Other model</string>
+    <string name="settings_model_none">No models found. Type one below.</string>
     <string name="settings_model">Model</string>
     <string name="settings_base_url">Server address</string>
     <string name="settings_base_url_warning">Only https:// addresses, or a computer on your own network.</string>

@@ -219,6 +219,11 @@
     <string name="settings_key_bad">Khóa bị từ chối.</string>
     <string name="settings_key_error">Không kiểm tra được khóa (%1$s). Đã lưu khóa; hãy thử lại sau.</string>
     <string name="settings_key_delete">Xóa khóa</string>
+    <string name="settings_section_supplier">Nhà cung cấp</string>
+    <string name="settings_section_model">Mô hình &amp; giới hạn</string>
+    <string name="settings_key_current">Khóa API hiện tại: %1$s</string>
+    <string name="settings_model_custom">Mô hình khác</string>
+    <string name="settings_model_none">Không tìm thấy mô hình. Hãy nhập bên dưới.</string>
     <string name="settings_model">Mô hình</string>
     <string name="settings_base_url">Địa chỉ máy chủ</string>
     <string name="settings_base_url_warning">Chỉ địa chỉ https://, hoặc máy tính trong mạng nhà bạn.</string>
