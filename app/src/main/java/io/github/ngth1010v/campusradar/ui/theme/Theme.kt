@@ -14,6 +14,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.ngth1010v.campusradar.util.ThemePrefs
 
 private val Light = lightColorScheme(
@@ -56,7 +63,29 @@ fun CampusRadarTheme(content: @Composable () -> Unit) {
             else -> Light
         }
     }
-    MaterialTheme(colorScheme = scheme, content = content)
+    MaterialTheme(colorScheme = scheme, typography = AppType, shapes = AppShapes, content = content)
+}
+
+/** Clean minimal: softer, larger corners everywhere. */
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp), extraLarge = RoundedCornerShape(28.dp),
+)
+
+/** The default type scale with firmer weights and tighter large sizes, so hierarchy reads from weight, not color. */
+private val AppType = Typography().run {
+    fun TextStyle.w(weight: FontWeight, spacing: Float? = null) = copy(fontWeight = weight, letterSpacing = spacing?.sp ?: letterSpacing)
+    copy(
+        headlineLarge = headlineLarge.w(FontWeight.SemiBold, -0.5f),
+        headlineMedium = headlineMedium.w(FontWeight.SemiBold, -0.4f),
+        headlineSmall = headlineSmall.w(FontWeight.SemiBold, -0.2f),
+        titleLarge = titleLarge.w(FontWeight.SemiBold),
+        titleMedium = titleMedium.w(FontWeight.SemiBold, 0f),
+        titleSmall = titleSmall.w(FontWeight.SemiBold),
+        labelLarge = labelLarge.w(FontWeight.SemiBold),
+        labelMedium = labelMedium.w(FontWeight.Medium),
+        labelSmall = labelSmall.w(FontWeight.Medium),
+    )
 }
 
 /**

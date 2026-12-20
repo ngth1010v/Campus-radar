@@ -13,7 +13,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.PaddingValues
+import io.github.ngth1010v.campusradar.ui.EmptyState
+import io.github.ngth1010v.campusradar.ui.ScreenHeader
+import io.github.ngth1010v.campusradar.ui.Tile
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
@@ -154,9 +158,10 @@ fun EventsScreen(nav: Navigator, goToSettings: () -> Unit, goToSources: () -> Un
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val banners by vm.banners.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
+        ScreenHeader(stringResource(R.string.nav_events))
         SegmentedTabs(
             listOf(R.string.tab_waiting, R.string.tab_upcoming, R.string.tab_all).map { stringResource(it) }, tab, { tab = it },
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
         )
         var batteryGuide by remember { mutableStateOf(false) }
         if (batteryGuide) GuideDialog(Guide.BATTERY) { batteryGuide = false }
@@ -206,15 +211,15 @@ private fun AllTab(vm: EventsViewModel, open: (Long) -> Unit) {
 @Composable
 private fun FilterBar(q: String, f: Decision?, onOpen: () -> Unit) {
     val empty = q.isBlank() && f == null
-    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 20.dp, end = 8.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (empty) Text(stringResource(R.string.filter_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             f?.let { d -> Chip(stringResource(Statuses.first { it.first == d }.second)) }
             if (q.isNotBlank()) Text("“${q.trim()}”", style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        IconButton(onClick = onOpen, modifier = Modifier.size(32.dp)) {
+        IconButton(onClick = onOpen) {
             Icon(
-                painterResource(R.drawable.ph_funnel_simple), stringResource(R.string.filter_title), Modifier.size(16.dp),
+                painterResource(R.drawable.ph_funnel_simple), stringResource(R.string.filter_title), Modifier.size(20.dp),
                 tint = if (empty) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
             )
         }
@@ -242,13 +247,16 @@ private fun FilterSheet(vm: EventsViewModel, q: String, f: Decision?, onDismiss:
 @Composable
 private fun EventList(rows: List<EventRow>, empty: String, open: (Long) -> Unit, decisionRow: Boolean, vm: EventsViewModel) {
     if (rows.isEmpty()) {
-        Text(empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
+        EmptyState(empty, R.drawable.ph_bell)
         return
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         items(rows, key = { it.id }, contentType = { if (decisionRow) 1 else 0 }) { row ->
             EventRowItem(row, open, decisionRow, vm)
-            HorizontalDivider()
         }
     }
 }
@@ -256,10 +264,10 @@ private fun EventList(rows: List<EventRow>, empty: String, open: (Long) -> Unit,
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EventRowItem(row: EventRow, open: (Long) -> Unit, decisionRow: Boolean, vm: EventsViewModel) {
-    Column(Modifier.fillMaxWidth().clickable { open(row.id) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Tile(onClick = { open(row.id) }) { Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = if (showDecision(row, decisionRow)) 6.dp else 14.dp)) {
+        if (row.line.isNotEmpty()) Text(row.line, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 2.dp))
         Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        if (row.line.isNotEmpty()) Text(row.line, style = MaterialTheme.typography.bodyMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 6.dp)) {
             Text(row.source, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (row.notice) Chip(stringResource(R.string.chip_notice))
             else if (row.needsCheck) Chip(stringResource(R.string.chip_needs_check), MaterialTheme.colorScheme.tertiaryContainer)
@@ -272,12 +280,14 @@ private fun EventRowItem(row: EventRow, open: (Long) -> Unit, decisionRow: Boole
                 Decision.PENDING -> Unit
             }
         }
-        if (decisionRow && !row.needsCheck && !row.notice) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { vm.accept(row.id) { open(row.id) } }) { Text(stringResource(R.string.action_yes)) }
+        if (showDecision(row, decisionRow)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 8.dp)) {
+                FilledTonalButton(onClick = { vm.accept(row.id) { open(row.id) } }) { Text(stringResource(R.string.action_yes)) }
                 TextButton(onClick = { vm.decline(row.id) }) { Text(stringResource(R.string.action_no)) }
                 TextButton(onClick = { vm.later(row.id) }) { Text(stringResource(R.string.action_later)) }
             }
         }
-    }
+    } }
 }
+
+private fun showDecision(row: EventRow, decisionRow: Boolean) = decisionRow && !row.needsCheck && !row.notice

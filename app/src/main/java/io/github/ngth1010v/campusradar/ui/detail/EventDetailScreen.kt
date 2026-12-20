@@ -14,8 +14,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
+import io.github.ngth1010v.campusradar.ui.Tile
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -78,7 +85,6 @@ fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
     var userDeleted by remember { mutableStateOf(false) }
     var calendarFailed by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
-    var laterMenu by remember { mutableStateOf(false) }
     var autoAcceptDone by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(id) { c.eventRepository.markSeen(id) }
@@ -98,12 +104,22 @@ fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
         if (e != null && acceptOnOpen && !autoAcceptDone && !e.needsCheck) { autoAcceptDone = true; onYes() }
     }
 
-    Scaffold(topBar = { BackTopBar(stringResource(R.string.detail_title), onBack) }) { pad ->
+    Scaffold(
+        topBar = { BackTopBar(stringResource(R.string.detail_title), onBack) },
+        bottomBar = {
+            if (e != null) DecisionBar(
+                e, onYes = onYes,
+                onNo = { scope.launch { c.eventRepository.decline(id) } },
+                onLater = { minutes -> scope.launch { c.eventRepository.snooze(id, minutes) } },
+                onUndo = { scope.launch { c.eventRepository.reset(id) } },
+            )
+        },
+    ) { pad ->
         if (e == null) return@Scaffold
-        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text(e.title, style = MaterialTheme.typography.headlineSmall)
             val reasons = e.checkReasons.split(',').filter { it.isNotBlank() }.mapNotNull { r -> CheckReason.entries.firstOrNull { it.name == r } }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
                 sources.firstOrNull { it.id == e.sourceId }?.let { Chip(it.label) }
                 if (e.changedUnseen) Chip(stringResource(R.string.chip_changed), MaterialTheme.colorScheme.primaryContainer)
                 if (e.maybeRemoved) Chip(stringResource(R.string.chip_removed), MaterialTheme.colorScheme.errorContainer)
@@ -113,70 +129,40 @@ fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
                 NoticeBody(e, reasons)
             } else {
                 if (e.needsCheck) {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                        Column(Modifier.padding(12.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                        Column(Modifier.padding(16.dp)) {
                             Text(stringResource(R.string.detail_check_title), style = MaterialTheme.typography.titleSmall)
                             reasons.forEach { Text("• " + reasonText(ctx, it), style = MaterialTheme.typography.bodyMedium) }
                             Text(stringResource(R.string.detail_check_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }
-                if (e.maybeRemoved) Text(stringResource(R.string.detail_maybe_removed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
-                LabeledValue(stringResource(R.string.detail_when), e.startAt?.let { EventFormat.line(e.copy(location = null)) } ?: stringResource(R.string.detail_unknown))
-                LabeledValue(stringResource(R.string.detail_where), e.location ?: stringResource(R.string.detail_unknown))
-                e.regDeadlineAt?.let { LabeledValue(stringResource(R.string.detail_deadline), EventFormat.dateTime(it)) }
-                e.regUrl?.let { url ->
-                    TextButton(onClick = { openUrl(ctx, url) }) { Text(stringResource(R.string.detail_register) + ": " + url, maxLines = 1) }
+                if (e.maybeRemoved) Text(stringResource(R.string.detail_maybe_removed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
+                Tile(Modifier.padding(top = 16.dp)) {
+                    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)) {
+                        LabeledValue(stringResource(R.string.detail_when), e.startAt?.let { EventFormat.line(e.copy(location = null)) } ?: stringResource(R.string.detail_unknown))
+                        LabeledValue(stringResource(R.string.detail_where), e.location ?: stringResource(R.string.detail_unknown))
+                        e.regDeadlineAt?.let { LabeledValue(stringResource(R.string.detail_deadline), EventFormat.dateTime(it)) }
+                        e.regUrl?.let { url ->
+                            TextButton(onClick = { openUrl(ctx, url) }, contentPadding = PaddingValues(0.dp)) {
+                                Text(stringResource(R.string.detail_register) + ": " + url, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
                 }
-                TextButton(onClick = { editing = true }) { Text(stringResource(R.string.action_edit)) }
             }
 
-            TextButton(onClick = { openUrl(ctx, e.sourceUrl) }) { Text(stringResource(R.string.action_open_page)) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
+                if (!e.isNotice) OutlinedButton(onClick = { editing = true }) { Text(stringResource(R.string.action_edit)) }
+                OutlinedButton(onClick = { openUrl(ctx, e.sourceUrl) }) { Text(stringResource(R.string.action_open_page)) }
+            }
             val extra = e.extraSourceUrls.lines().filter { it.isNotBlank() }
             if (extra.isNotEmpty()) {
                 SectionTitle(stringResource(R.string.detail_also_on))
-                extra.forEach { u -> TextButton(onClick = { openUrl(ctx, u) }) { Text(u, maxLines = 1) } }
+                extra.forEach { u -> TextButton(onClick = { openUrl(ctx, u) }) { Text(u, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
             }
 
             if (!e.isNotice) CalendarSection(e, onUpdate = { scope.launch { handle(c.eventRepository.updateCalendar(id)) } })
-
-            if (revisions.isNotEmpty()) {
-                SectionTitle(stringResource(R.string.detail_history))
-                revisions.forEach { r ->
-                    val changes = runCatching { Json.parseToJsonElement(r.changes).jsonObject }.getOrNull()
-                    Text(EventFormat.dateTime(r.detectedAt), style = MaterialTheme.typography.labelMedium)
-                    changes?.forEach { (k, v) ->
-                        val arr = v.jsonArray
-                        Text("$k: ${arr[0].jsonPrimitive.content} → ${arr[1].jsonPrimitive.content}".replace("null", "–"), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.detail_question), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                // Stays enabled after Yes until the calendar write succeeds, so a cancelled setup can be retried.
-                Button(onClick = onYes, enabled = e.decision != Decision.ACCEPTED || (e.calEventId == null && !e.calViaIntent)) { Text(stringResource(R.string.action_yes)) }
-                OutlinedButton(onClick = { scope.launch { c.eventRepository.decline(id) } }, enabled = e.decision != Decision.DECLINED) {
-                    Text(stringResource(R.string.action_no))
-                }
-                Column {
-                    OutlinedButton(onClick = { laterMenu = true }) { Text(stringResource(R.string.action_later)) }
-                    DropdownMenu(expanded = laterMenu, onDismissRequest = { laterMenu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.later_3h)) }, onClick = {
-                            laterMenu = false; scope.launch { c.eventRepository.snooze(id, 180) }
-                        })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.later_tomorrow)) }, onClick = {
-                            laterMenu = false
-                            val at = LocalDate.now(VN_ZONE).plusDays(1).atTime(7, 30).atZone(VN_ZONE).toInstant().toEpochMilli()
-                            scope.launch { c.eventRepository.snooze(id, ((at - System.currentTimeMillis()) / 60_000).toInt()) }
-                        })
-                    }
-                }
-            }
-            if (e.decision != Decision.PENDING) {
-                TextButton(onClick = { scope.launch { c.eventRepository.reset(id) } }) { Text(stringResource(R.string.action_undo_decision)) }
-            }
             if (calendarDenied || calendarFailed) {
                 Text(stringResource(if (calendarDenied) R.string.calendar_permission_denied else R.string.detail_calendar_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
             }
@@ -184,8 +170,21 @@ fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
                 OutlinedButton(onClick = {
                     runCatching { ctx.startActivity(c.calendarGateway.insertIntent(e, ctx.getString(R.string.calendar_deadline_title))) }
                     scope.launch { c.eventRepository.markAddedViaIntent(id) }
-                }) { Text(stringResource(R.string.action_add_via_app)) }
+                }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.action_add_via_app)) }
             }
+
+            if (revisions.isNotEmpty()) {
+                SectionTitle(stringResource(R.string.detail_history))
+                revisions.forEach { r ->
+                    val changes = runCatching { Json.parseToJsonElement(r.changes).jsonObject }.getOrNull()
+                    Text(EventFormat.dateTime(r.detectedAt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                    changes?.forEach { (k, v) ->
+                        val arr = v.jsonArray
+                        Text("$k: ${arr[0].jsonPrimitive.content} → ${arr[1].jsonPrimitive.content}".replace("null", "–"), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
         }
     }
 
@@ -207,6 +206,38 @@ fun EventDetailScreen(id: Long, acceptOnOpen: Boolean, onBack: () -> Unit) {
     if (editing && e != null) EditDialog(e, onDismiss = { editing = false }) { f -> editing = false; scope.launch { c.eventRepository.edit(id, f) } }
 }
 
+/** "Are you attending?" pinned above the system bar, so the answer is always one tap away. */
+@Composable
+private fun DecisionBar(e: EventEntity, onYes: () -> Unit, onNo: () -> Unit, onLater: (Int) -> Unit, onUndo: () -> Unit) {
+    var laterMenu by remember { mutableStateOf(false) }
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.detail_question), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (e.decision != Decision.PENDING) TextButton(onClick = onUndo) { Text(stringResource(R.string.action_undo_decision)) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                // Stays enabled after Yes until the calendar write succeeds, so a cancelled setup can be retried.
+                Button(onClick = onYes, enabled = e.decision != Decision.ACCEPTED || (e.calEventId == null && !e.calViaIntent), modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.action_yes), maxLines = 1)
+                }
+                OutlinedButton(onClick = onNo, enabled = e.decision != Decision.DECLINED, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_no), maxLines = 1) }
+                Box(Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { laterMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_later), maxLines = 1) }
+                    DropdownMenu(expanded = laterMenu, onDismissRequest = { laterMenu = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.later_3h)) }, onClick = { laterMenu = false; onLater(180) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.later_tomorrow)) }, onClick = {
+                            laterMenu = false
+                            val at = LocalDate.now(VN_ZONE).plusDays(1).atTime(7, 30).atZone(VN_ZONE).toInstant().toEpochMilli()
+                            onLater(((at - System.currentTimeMillis()) / 60_000).toInt())
+                        })
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun NoticeBody(e: EventEntity, reasons: List<CheckReason>) {
     val ctx = LocalContext.current
@@ -215,7 +246,7 @@ private fun NoticeBody(e: EventEntity, reasons: List<CheckReason>) {
         CheckReason.ATTACHMENT_ONLY in reasons -> R.string.detail_notice_attachment
         else -> R.string.detail_notice_unreadable
     }
-    Text(stringResource(text), modifier = Modifier.padding(vertical = 12.dp))
+    Text(stringResource(text), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 16.dp))
     if (CheckReason.ATTACHMENT_ONLY in reasons) e.regUrl?.let { url ->
         TextButton(onClick = { openUrl(ctx, url) }) { Text(stringResource(R.string.detail_open_attachment)) }
     }
@@ -229,7 +260,7 @@ private fun CalendarSection(e: EventEntity, onUpdate: () -> Unit) {
         e.calViaIntent -> Text(stringResource(R.string.detail_via_app))
         e.calEventId != null && e.calFieldsHash != e.fieldsHash -> {
             Text(stringResource(R.string.detail_calendar_outdated))
-            Button(onClick = onUpdate) { Text(stringResource(R.string.action_update_calendar)) }
+            FilledTonalButton(onClick = onUpdate, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.action_update_calendar)) }
         }
         e.calEventId != null -> Text(stringResource(R.string.detail_in_calendar))
         else -> Text(stringResource(R.string.detail_not_in_calendar))

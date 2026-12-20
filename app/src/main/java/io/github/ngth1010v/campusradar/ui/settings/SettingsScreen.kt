@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -72,6 +71,9 @@ import io.github.ngth1010v.campusradar.llm.LlmResult
 import io.github.ngth1010v.campusradar.llm.OpenAiCompatProvider
 import io.github.ngth1010v.campusradar.llm.ProviderId
 import io.github.ngth1010v.campusradar.ui.CalendarSetupFlow
+import io.github.ngth1010v.campusradar.ui.ScreenHeader
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import io.github.ngth1010v.campusradar.ui.LocalAppContainer
 import io.github.ngth1010v.campusradar.ui.Navigator
 import io.github.ngth1010v.campusradar.di.AppContainer
@@ -95,7 +97,9 @@ fun SettingsScreen(nav: Navigator) {
     var guideMenu by remember { mutableStateOf(false) }
     guide?.let { GuideDialog(it) { guide = null } }
     if (guideMenu) GuideMenuDialog { guideMenu = false }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+      ScreenHeader(stringResource(R.string.nav_settings))
+      Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp)) {
         SectionLabel(stringResource(R.string.settings_section_general))
         GeneralSettings()
 
@@ -128,11 +132,12 @@ fun SettingsScreen(nav: Navigator) {
         SettingRow(stringResource(R.string.guide_menu_title), null, onClick = { guideMenu = true })
         SettingRow(stringResource(R.string.settings_policy), PRIVACY_URL.removePrefix("https://"), onClick = { openUrl(ctx, PRIVACY_URL) })
         SettingRow(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), stringResource(R.string.not_official), onClick = null)
+      }
     }
 }
 
 @Composable
-private fun Divider() = HorizontalDivider(Modifier.padding(vertical = 16.dp))
+private fun Divider() = Spacer(Modifier.height(32.dp))
 
 /** Language, theme color, dark mode. All three live in SharedPreferences, mirrored into the database for backups. */
 @Composable

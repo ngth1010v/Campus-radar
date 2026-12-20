@@ -5,7 +5,14 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -64,10 +71,20 @@ fun OnboardingScreen() {
         c.syncScheduler.ensurePeriodic()
     }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Six short dashes; the ones done and the current one are filled.
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+            repeat(STEPS) { i ->
+                Box(
+                    Modifier.weight(1f).height(4.dp).background(
+                        if (i <= step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape,
+                    ),
+                )
+            }
+        }
         when (step) {
             0 -> {
-                Spacer(Modifier.padding(top = 48.dp))
+                Spacer(Modifier.padding(top = 40.dp))
                 Title(stringResource(R.string.onb_welcome_title))
                 Text(stringResource(R.string.onb_welcome_body), style = MaterialTheme.typography.bodyLarge)
                 Text(stringResource(R.string.not_official), style = MaterialTheme.typography.bodySmall)
@@ -116,13 +133,16 @@ fun OnboardingScreen() {
     }
 }
 
+private const val STEPS = 6
+
 @Composable
-private fun Title(text: String) = Text(text, style = MaterialTheme.typography.headlineSmall)
+private fun Title(text: String) = Text(text, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
 
 @Composable
 private fun Nav(onSkip: () -> Unit, onNext: (() -> Unit)?) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         TextButton(onClick = onSkip) { Text(stringResource(R.string.skip)) }
+        Spacer(Modifier.weight(1f))
         if (onNext != null) Button(onClick = onNext) { Text(stringResource(R.string.next)) }
     }
 }

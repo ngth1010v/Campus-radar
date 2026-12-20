@@ -20,7 +20,14 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.size
+import io.github.ngth1010v.campusradar.ui.EmptyState
+import io.github.ngth1010v.campusradar.ui.ScreenHeader
+import io.github.ngth1010v.campusradar.ui.Tile
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -81,14 +88,20 @@ fun SourcesScreen(nav: Navigator, addUrl: String?, onAddUrlConsumed: () -> Unit)
             ExtendedFloatingActionButton(onClick = { adding = "" }, icon = { Icon(painterResource(R.drawable.ph_plus), null) }, text = { Text(stringResource(R.string.source_add)) })
         },
         snackbarHost = { SnackbarHost(snackbar) },
+        // The tab host already pads for the system bars.
+        contentWindowInsets = WindowInsets(0),
     ) { pad ->
         val list = sources ?: return@Scaffold
-        if (list.isEmpty()) {
-            Text(stringResource(R.string.sources_empty), modifier = Modifier.padding(pad).padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        LazyColumn(Modifier.padding(pad).fillMaxSize()) {
+        LazyColumn(
+            Modifier.padding(pad).fillMaxSize(),
+            // Bottom room so the last row clears the add button.
+            contentPadding = PaddingValues(bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(contentType = "header") { ScreenHeader(stringResource(R.string.nav_sources)) }
+            if (list.isEmpty()) item(contentType = "empty") { EmptyState(stringResource(R.string.sources_empty), R.drawable.ph_globe_simple) }
             items(list, key = { it.id }) { s ->
-                SourceRow(
+                Box(Modifier.padding(horizontal = 16.dp)) { SourceRow(
                     s,
                     onEdit = { nav.push(Route.SourceEdit(s.id)) },
                     onCheck = { scope.launch { c.sourceRepository.checkNow(s) } },
@@ -99,8 +112,7 @@ fun SourcesScreen(nav: Navigator, addUrl: String?, onAddUrlConsumed: () -> Unit)
                     },
                     onPause = { scope.launch { c.sourceRepository.setPaused(s, !s.paused) } },
                     onRemove = { removing = s },
-                )
-                HorizontalDivider()
+                ) }
             }
         }
     }
@@ -120,24 +132,29 @@ fun SourcesScreen(nav: Navigator, addUrl: String?, onAddUrlConsumed: () -> Unit)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SourceRow(s: SourceEntity, onEdit: () -> Unit, onCheck: () -> Unit, onTryAi: () -> Unit, onPause: () -> Unit, onRemove: () -> Unit) {
     val ctx = LocalContext.current
     var menu by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(start = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Tile(onClick = onEdit) { Row(Modifier.padding(start = 16.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(s.label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(s.url, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(top = 6.dp),
+            ) {
                 if (s.paused) Chip(stringResource(R.string.source_paused))
                 else Chip(statusText(ctx, s.status, s.statusDetail), if (s.status.needsAttention) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer)
+                val muted = MaterialTheme.colorScheme.onSurfaceVariant
                 Text(
                     if (s.lastCheckedAt == null) stringResource(R.string.source_never_checked)
                     else stringResource(R.string.source_checked_ago, relativeTime(ctx, s.lastCheckedAt)),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall, color = muted,
                 )
+                s.lastNewItemAt?.let { Text(stringResource(R.string.source_last_new, relativeTime(ctx, it)), style = MaterialTheme.typography.labelSmall, color = muted) }
             }
-            s.lastNewItemAt?.let { Text(stringResource(R.string.source_last_new, relativeTime(ctx, it)), style = MaterialTheme.typography.labelSmall) }
         }
         Box {
             IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ph_dots_three_vertical), stringResource(R.string.more)) }
@@ -146,10 +163,10 @@ private fun SourceRow(s: SourceEntity, onEdit: () -> Unit, onCheck: () -> Unit, 
                 if (!s.localOnly) DropdownMenuItem(text = { Text(stringResource(R.string.source_try_ai)) }, onClick = { menu = false; onTryAi() })
                 DropdownMenuItem(text = { Text(stringResource(if (s.paused) R.string.source_resume else R.string.source_pause)) }, onClick = { menu = false; onPause() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.source_edit)) }, onClick = { menu = false; onEdit() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.source_remove)) }, onClick = { menu = false; onRemove() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.source_remove), color = MaterialTheme.colorScheme.error) }, onClick = { menu = false; onRemove() })
             }
         }
-    }
+    } }
 }
 
 fun statusText(ctx: Context, status: SourceStatus, detail: String?): String {
@@ -204,12 +221,12 @@ fun AddSourceContent(initialUrl: String, onAdded: () -> Unit) {
     }
 
     // Not scrollable itself: callers (sheet, onboarding) already scroll.
-    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-        Text(stringResource(R.string.source_add_title), style = MaterialTheme.typography.titleLarge)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Text(stringResource(R.string.source_add_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
         InputField(url, { url = it; found = null }, stringResource(R.string.source_url_hint))
-        Button(onClick = ::probe, enabled = url.isNotBlank() && !busy, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.source_test)) }
-        if (busy) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-            CircularProgressIndicator(Modifier.padding(end = 12.dp))
+        Button(onClick = ::probe, enabled = url.isNotBlank() && !busy, modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) { Text(stringResource(R.string.source_test)) }
+        if (busy) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 16.dp)) {
+            CircularProgressIndicator(Modifier.padding(end = 12.dp).size(24.dp), strokeWidth = 3.dp)
             Text(stringResource(R.string.source_testing), style = MaterialTheme.typography.bodySmall)
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
@@ -228,20 +245,22 @@ private fun FoundContent(p: ProbeResult, onAdded: () -> Unit) {
     var localOnly by remember(p) { mutableStateOf(p.aiBlocked) }
 
     SectionTitle(stringResource(R.string.source_found))
-    Text(p.title, style = MaterialTheme.typography.titleMedium)
-    Text(kindText(ctx, p.suggestedKind) + " · " + stringResource(R.string.source_found_items, p.itemCount), style = MaterialTheme.typography.bodySmall)
-    if (p.newest.isNotEmpty()) {
-        Text(stringResource(R.string.source_found_newest), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-        p.newest.forEach { Text("• " + it.text.ifEmpty { it.url }, style = MaterialTheme.typography.bodySmall, maxLines = 2) }
-    }
-    if (p.dates.isNotEmpty()) {
-        Text(stringResource(R.string.source_found_dates), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-        p.dates.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, maxLines = 2) }
-    }
-    if (p.attachments.isNotEmpty()) {
-        Text(stringResource(R.string.source_found_attachments), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-        p.attachments.forEach { Text("• " + it.text.ifEmpty { it.url }, style = MaterialTheme.typography.bodySmall, maxLines = 1) }
-    }
+    Tile { Column(Modifier.padding(16.dp)) {
+        Text(p.title, style = MaterialTheme.typography.titleMedium)
+        Text(kindText(ctx, p.suggestedKind) + " · " + stringResource(R.string.source_found_items, p.itemCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (p.newest.isNotEmpty()) {
+            Text(stringResource(R.string.source_found_newest), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+            p.newest.forEach { Text("• " + it.text.ifEmpty { it.url }, style = MaterialTheme.typography.bodySmall, maxLines = 2) }
+        }
+        if (p.dates.isNotEmpty()) {
+            Text(stringResource(R.string.source_found_dates), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+            p.dates.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, maxLines = 2) }
+        }
+        if (p.attachments.isNotEmpty()) {
+            Text(stringResource(R.string.source_found_attachments), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+            p.attachments.forEach { Text("• " + it.text.ifEmpty { it.url }, style = MaterialTheme.typography.bodySmall, maxLines = 1) }
+        }
+    } }
     if (p.fetchMode == io.github.ngth1010v.campusradar.domain.FetchMode.WEBVIEW) Text(stringResource(R.string.source_found_webview), modifier = Modifier.padding(top = 8.dp))
     if (p.aiBlocked) Text(stringResource(R.string.source_ai_blocked), color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 8.dp))
 
@@ -256,6 +275,6 @@ private fun FoundContent(p: ProbeResult, onAdded: () -> Unit) {
     SwitchField(stringResource(R.string.source_local_only), localOnly) { localOnly = it }
     Button(
         onClick = { scope.launch { c.sourceRepository.add(p, label, kind, useFeed, localOnly); onAdded() } },
-        modifier = Modifier.padding(top = 12.dp).fillMaxWidth(),
+        modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
     ) { Text(stringResource(R.string.source_save)) }
 }

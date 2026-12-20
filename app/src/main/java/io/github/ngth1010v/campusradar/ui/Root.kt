@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.ui.Alignment
@@ -141,19 +143,20 @@ private fun Main(launch: StateFlow<LaunchRequest?>, consume: () -> Unit) {
 }
 
 /**
- * Own bar, not NavigationBar (its pill indicator can't be reshaped): 40dp (0.7x the 56dp it was)
- * above the system navigation inset. A rounded rectangle slides to the picked tab while the icons
- * fade between their colors (Outgo).
+ * Own bar, not NavigationBar (its pill indicator can't be reshaped): 48dp, the smallest height that
+ * keeps a full touch target, above the system navigation inset. A pill slides to the picked tab while
+ * the icons fade between their colors (Outgo). Flat on the background with a hairline on top.
  */
 @Composable
 private fun BottomBar(selected: Int, waiting: Int, onSelect: (Int) -> Unit) {
-    Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
-        BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(NavigationBarDefaults.windowInsets).height(40.dp).padding(horizontal = 8.dp)) {
+    Surface(color = MaterialTheme.colorScheme.surface) { Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(NavigationBarDefaults.windowInsets).height(48.dp).padding(horizontal = 8.dp)) {
             val itemW = maxWidth / Tab.entries.size
             val x by animateDpAsState(itemW * selected + (itemW - IndicatorW) / 2, label = "nav-indicator")
             Box(
-                Modifier.offset(x = x).align(Alignment.CenterStart).size(IndicatorW, 28.dp)
-                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp)),
+                Modifier.offset(x = x).align(Alignment.CenterStart).size(IndicatorW, 32.dp)
+                    .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
             )
             Row(Modifier.fillMaxSize().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
                 Tab.entries.forEach { t ->
@@ -170,13 +173,13 @@ private fun BottomBar(selected: Int, waiting: Int, onSelect: (Int) -> Unit) {
                     ) {
                         val label = stringResource(t.label)
                         BadgedBox(badge = { if (t == Tab.EVENTS && waiting > 0) Badge { Text("$waiting") } }) {
-                            Icon(painterResource(if (on) t.iconSelected else t.icon), label, Modifier.size(20.dp), tint = tint)
+                            Icon(painterResource(if (on) t.iconSelected else t.icon), label, Modifier.size(22.dp), tint = tint)
                         }
                     }
                 }
             }
         }
-    }
+    } }
 }
 
-private val IndicatorW = 52.dp
+private val IndicatorW = 56.dp
