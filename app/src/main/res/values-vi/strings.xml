@@ -219,7 +219,6 @@
     <string name="settings_key_bad">Khóa bị từ chối.</string>
     <string name="settings_key_error">Không kiểm tra được khóa (%1$s). Đã lưu khóa; hãy thử lại sau.</string>
     <string name="settings_key_delete">Xóa khóa</string>
-    <string name="settings_key_guide">Lấy khóa Gemini miễn phí thế nào?</string>
     <string name="settings_model">Mô hình</string>
     <string name="settings_base_url">Địa chỉ máy chủ</string>
     <string name="settings_base_url_warning">Chỉ địa chỉ https://, hoặc máy tính trong mạng nhà bạn.</string>
@@ -268,16 +267,28 @@
     <string name="onb_battery_body">Một số điện thoại dừng ứng dụng chạy nền. Nếu kiểm tra bị trễ, các bước này sẽ giúp (không bắt buộc).</string>
     <string name="onb_finish">Bắt đầu</string>
 
-    <string name="guide_key_title">Lấy khóa Gemini miễn phí</string>
+    <string name="close">Đóng</string>
+    <string name="guide_menu_title">Cách dùng ứng dụng</string>
+    <string name="guide_q_ai">Kết nối với AI thế nào?</string>
+    <string name="guide_q_battery">Làm sao để việc kiểm tra luôn chạy?</string>
+    <string name="guide_q_calendar">Dùng thẻ Lịch thế nào?</string>
+    <string name="guide_q_backup">Sao lưu hoặc chuyển dữ liệu thế nào?</string>
+    <string name="guide_ai_other_key">Tôi có khóa khác</string>
+    <string name="guide_intro_gemini">Google AI Studio là trang của Google để dùng Gemini. Đăng nhập bằng tài khoản Google để tạo khóa miễn phí; hạn mức miễn phí đủ cho Campus Radar.</string>
+    <string name="guide_intro_anthropic">Tạo khóa Claude trong Anthropic Console. Claude tính phí: hãy nạp tiền vào tài khoản trước khi kiểm tra khóa.</string>
+    <string name="guide_intro_openai">Dùng khóa của OpenAI hoặc dịch vụ tương thích OpenAI. Bạn có thể đổi địa chỉ và mô hình sau trong Cài đặt.</string>
+    <string name="guide_cal_1">Thẻ Lịch hiển thị các sự kiện Campus Radar tìm được, theo tháng, tuần hoặc ngày.</string>
+    <string name="guide_cal_2">Vuốt trái hoặc phải để sang kỳ sau hoặc kỳ trước. Chạm vào một ngày để xem gần hơn; chọn Thu nhỏ ở trên cùng để quay lại.</string>
+    <string name="guide_cal_3">Ở chế độ tuần và ngày, chụm hai ngón để phóng to giờ và kéo lên xuống để cuộn. Chạm vào sự kiện để xem chi tiết.</string>
+    <string name="guide_backup_1">Cài đặt, Xuất dữ liệu lưu các trang, sự kiện và cài đặt vào một tệp. Hãy cất tệp ở nơi an toàn, ví dụ Google Drive. Khóa API không có trong tệp.</string>
+    <string name="guide_backup_2">Trên điện thoại mới, mở Cài đặt, Nhập dữ liệu và chọn tệp đó. Mọi thứ trong ứng dụng được thay thế và ứng dụng khởi động lại. Sau đó thêm lại khóa API.</string>
     <string name="guide_key_1">Khóa giống như mật khẩu cho phép Campus Radar dùng AI của Google với hạn mức miễn phí của chính bạn. Khóa chỉ được lưu trên điện thoại này, đã mã hóa.</string>
-    <string name="guide_key_2">Mở Google AI Studio và đăng nhập bằng tài khoản Google.</string>
-    <string name="guide_key_2_button">Mở aistudio.google.com</string>
-    <string name="guide_key_3">Chọn \"Get API key\", rồi \"Create API key\". Nếu được hỏi, hãy tạo hoặc chọn một project.</string>
-    <string name="guide_key_4">Sao chép khóa (nhấn giữ, hoặc chọn biểu tượng sao chép).</string>
-    <string name="guide_key_5">Quay lại đây và dán khóa bên dưới. Ứng dụng gọi thử một lần rất nhỏ để kiểm tra.</string>
+    <string name="guide_key_2">Mở aistudio.google.com/apikey và đăng nhập bằng tài khoản Google.</string>
+    <string name="guide_key_3">Lần đầu, AI Studio tự tạo sẵn một khóa miễn phí cho bạn. Nếu không, chọn \"Create API key\".</string>
+    <string name="guide_key_4">Chọn biểu tượng sao chép bên cạnh khóa.</string>
+    <string name="guide_key_5">Sau đó chọn Tiếp và dán khóa vào đó. Ứng dụng gọi thử một lần rất nhỏ để kiểm tra.</string>
     <string name="guide_key_6">Hãy giữ bí mật khóa. Bạn có thể xóa khóa bất cứ lúc nào trong Cài đặt.</string>
 
-    <string name="oem_title">Kiểm tra nền trên điện thoại của bạn</string>
     <string name="oem_intro">Android có thể làm chậm việc kiểm tra khi ít mở ứng dụng. Trả lời thông báo sẽ giúp ích. Trên điện thoại này, hãy thử:</string>
     <string name="oem_xiaomi">Cài đặt → Ứng dụng → Campus Radar → Tự khởi chạy: bật; Tiết kiệm pin: Không hạn chế.</string>
     <string name="oem_oppo">Cài đặt → Ứng dụng → Campus Radar → Pin: cho phép hoạt động nền và tự khởi chạy.</string>
@@ -289,7 +300,6 @@
     <string name="oem_open_app">Mở cài đặt ứng dụng</string>
     <string name="oem_more">Thêm mẹo (dontkillmyapp.com)</string>
 
-    <string name="sent_title">Dữ liệu được gửi đi đâu</string>
     <string name="sent_body">Lưu trên điện thoại: các trang bạn thêm và cài đặt của chúng, tiêu đề và dấu vân tay của thông báo, các sự kiện tìm được, quyết định của bạn và bộ đếm lượt dùng AI. Không lưu bản sao trang, câu hỏi hay câu trả lời của AI.\n\nGửi tới các trang bạn thêm: các yêu cầu tải trang bình thường, ghi rõ là Campus Radar.\n\nGửi tới dịch vụ AI của bạn: nội dung đã làm sạch của từng thông báo mới cùng tiêu đề, địa chỉ và danh sách liên kết, sau khi xóa mã số sinh viên, số điện thoại và email. Không gì khác về bạn.\n\nGửi tới nhà phát triển: không gì cả.</string>
 
     <string name="relative_just_now">vừa xong</string>

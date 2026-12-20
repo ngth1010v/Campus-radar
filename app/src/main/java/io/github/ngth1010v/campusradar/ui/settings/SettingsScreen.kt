@@ -74,7 +74,10 @@ import io.github.ngth1010v.campusradar.llm.ProviderId
 import io.github.ngth1010v.campusradar.ui.CalendarSetupFlow
 import io.github.ngth1010v.campusradar.ui.LocalAppContainer
 import io.github.ngth1010v.campusradar.ui.Navigator
-import io.github.ngth1010v.campusradar.ui.Route
+import io.github.ngth1010v.campusradar.di.AppContainer
+import io.github.ngth1010v.campusradar.ui.guide.Guide
+import io.github.ngth1010v.campusradar.ui.guide.GuideDialog
+import io.github.ngth1010v.campusradar.ui.guide.GuideMenuDialog
 import io.github.ngth1010v.campusradar.ui.openUrl
 import io.github.ngth1010v.campusradar.ui.relativeTime
 import io.github.ngth1010v.campusradar.util.LocalePrefs
@@ -88,6 +91,10 @@ fun SettingsScreen(nav: Navigator) {
     val c = LocalAppContainer.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    var guide by remember { mutableStateOf<Guide?>(null) }
+    var guideMenu by remember { mutableStateOf(false) }
+    guide?.let { GuideDialog(it) { guide = null } }
+    if (guideMenu) GuideMenuDialog { guideMenu = false }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         SectionLabel(stringResource(R.string.settings_section_general))
         GeneralSettings()
@@ -104,7 +111,7 @@ fun SettingsScreen(nav: Navigator) {
         SettingRow(
             stringResource(R.string.settings_last_check, relativeTime(ctx, lastOk?.toLongOrNull())),
             stringResource(R.string.settings_background_help),
-            onClick = { nav.push(Route.OemGuide) },
+            onClick = { guide = Guide.BATTERY },
         )
         val quiet by remember { c.settingRepository.observeBool(Keys.QUIET_ENABLED, true) }.collectAsState(initial = true)
         SwitchField(stringResource(R.string.settings_quiet), quiet) { v -> scope.launch { c.settingRepository.put(Keys.QUIET_ENABLED, v) } }
@@ -118,8 +125,7 @@ fun SettingsScreen(nav: Navigator) {
 
         Divider()
         SectionLabel(stringResource(R.string.settings_about))
-        SettingRow(stringResource(R.string.settings_key_guide), null, onClick = { nav.push(Route.KeyGuide) })
-        SettingRow(stringResource(R.string.settings_what_sent), null, onClick = { nav.push(Route.WhatSent) })
+        SettingRow(stringResource(R.string.guide_menu_title), null, onClick = { guideMenu = true })
         SettingRow(stringResource(R.string.settings_policy), PRIVACY_URL.removePrefix("https://"), onClick = { openUrl(ctx, PRIVACY_URL) })
         SettingRow(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), stringResource(R.string.not_official), onClick = null)
     }
@@ -217,7 +223,7 @@ private fun DataSettings() {
 }
 
 @Composable
-fun AiSettings(compact: Boolean = false) {
+fun AiSettings(compact: Boolean = false, intro: (@Composable (ProviderId) -> Unit)? = null) {
     val c = LocalAppContainer.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -239,20 +245,14 @@ fun AiSettings(compact: Boolean = false) {
                 ProviderId.DEMO -> R.string.provider_DEMO
             },
         )
-    }) { p ->
-            scope.launch {
-                c.settingRepository.put(Keys.PROVIDER, p.name)
-                c.settingRepository.put(Keys.KEY_REJECTED, false)
-                // Items queued while no provider was usable start now if this one is.
-                if (c.activeProvider() != null && c.database.itemDao().queueSize() > 0) c.syncScheduler.extractNow()
-            }
-    }
+    }) { p -> scope.launch { c.selectProvider(p) } }
     if (provider == ProviderId.DEMO) return
 
     if (provider == ProviderId.GEMINI) {
         SwitchField(stringResource(R.string.onb_age), ageOk) { v -> scope.launch { c.settingRepository.put(Keys.AGE_CONFIRMED, v) } }
         if (!ageOk) { Text(stringResource(R.string.onb_age_body), style = MaterialTheme.typography.bodySmall); return }
     }
+    intro?.invoke(provider)
 
     Text(stringResource(R.string.settings_key) + ": " + (masked ?: stringResource(R.string.settings_key_none)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
     InputField(
@@ -293,6 +293,13 @@ fun AiSettings(compact: Boolean = false) {
     SettingText(stringResource(R.string.settings_budget), Keys.DAILY_BUDGET, Defaults.DAILY_BUDGET.toString(), numeric = true) { (it.toIntOrNull() ?: 0) in 1..500 }
     val usage by remember(provider) { c.llmBudget.observeToday(c.provider(provider)) }.collectAsState(initial = null)
     Text(stringResource(R.string.settings_usage_today, usage?.calls ?: 0), style = MaterialTheme.typography.bodySmall)
+}
+
+suspend fun AppContainer.selectProvider(p: ProviderId) {
+    settingRepository.put(Keys.PROVIDER, p.name)
+    settingRepository.put(Keys.KEY_REJECTED, false)
+    // Items queued while no provider was usable start now if this one is.
+    if (activeProvider() != null && database.itemDao().queueSize() > 0) syncScheduler.extractNow()
 }
 
 /** A 1-token-ish test call: proves the key works without reading any announcement. */

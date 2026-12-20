@@ -228,7 +228,6 @@
     <string name="settings_key_bad">The key was rejected.</string>
     <string name="settings_key_error">Couldn\'t test the key (%1$s). It was saved; try again later.</string>
     <string name="settings_key_delete">Delete key</string>
-    <string name="settings_key_guide">How do I get a free Gemini key?</string>
     <string name="settings_model">Model</string>
     <string name="settings_base_url">Server address</string>
     <string name="settings_base_url_warning">Only https:// addresses, or a computer on your own network.</string>
@@ -279,17 +278,29 @@
     <string name="onb_finish">Start</string>
 
     <!-- Gemini key guide -->
-    <string name="guide_key_title">Get a free Gemini key</string>
+    <string name="close">Close</string>
+    <string name="guide_menu_title">How to use the app</string>
+    <string name="guide_q_ai">How do I connect to AI?</string>
+    <string name="guide_q_battery">How do I keep checks running?</string>
+    <string name="guide_q_calendar">How do I use the Calendar tab?</string>
+    <string name="guide_q_backup">How do I back up or move my data?</string>
+    <string name="guide_ai_other_key">I have other key</string>
+    <string name="guide_intro_gemini">Google AI Studio is Google\'s site for building with Gemini. Sign in with a Google account to create a free key; the free quota is enough for Campus Radar.</string>
+    <string name="guide_intro_anthropic">Create a Claude key in the Anthropic Console. Claude is paid: add credit to your account before testing the key.</string>
+    <string name="guide_intro_openai">Use a key from OpenAI or any OpenAI-compatible service. You can change its address and model later in Settings.</string>
+    <string name="guide_cal_1">The Calendar tab shows the events Campus Radar found, as a month, a week or a day.</string>
+    <string name="guide_cal_2">Swipe left or right for the next or previous period. Tap a day to look closer; tap Zoom out at the top to go back.</string>
+    <string name="guide_cal_3">In the week and day views, pinch to zoom the hours and drag up or down to scroll. Tap an event to open its details.</string>
+    <string name="guide_backup_1">Settings, Export data saves your pages, events and settings in one file. Keep it somewhere safe, such as Google Drive. API keys are not included.</string>
+    <string name="guide_backup_2">On a new phone, open Settings, Import data and pick that file. Everything in the app is replaced and the app restarts. Then add your API key again.</string>
     <string name="guide_key_1">A key is like a password that lets Campus Radar use Google\'s AI with your own free quota. It is stored only on this phone, encrypted.</string>
-    <string name="guide_key_2">Open Google AI Studio and sign in with a Google account.</string>
-    <string name="guide_key_2_button">Open aistudio.google.com</string>
-    <string name="guide_key_3">Tap \"Get API key\", then \"Create API key\". If asked, create or choose a project.</string>
-    <string name="guide_key_4">Copy the key (long-press it, or tap the copy icon).</string>
-    <string name="guide_key_5">Come back here and paste it below. We make one tiny test call to check it.</string>
+    <string name="guide_key_2">Open aistudio.google.com/apikey and sign in with a Google account.</string>
+    <string name="guide_key_3">The first time, AI Studio makes a free key for you. Otherwise tap \"Create API key\".</string>
+    <string name="guide_key_4">Tap the copy icon next to the key.</string>
+    <string name="guide_key_5">Then tap Next and paste the key there. We make one tiny test call to check it.</string>
     <string name="guide_key_6">Keep it secret. You can delete it any time in Settings.</string>
 
     <!-- OEM battery guide -->
-    <string name="oem_title">Background checks on your phone</string>
     <string name="oem_intro">Android may delay checks when the app is rarely opened. Answering notifications helps. On this phone, try:</string>
     <string name="oem_xiaomi">Settings → Apps → Campus Radar → Autostart: on; Battery saver: No restrictions.</string>
     <string name="oem_oppo">Settings → Apps → Campus Radar → Battery: allow background activity and auto-launch.</string>
@@ -302,7 +313,6 @@
     <string name="oem_more">More tips (dontkillmyapp.com)</string>
 
     <!-- What is sent where -->
-    <string name="sent_title">What is sent where</string>
     <string name="sent_body">Stored on this phone: the pages you added and their settings, titles and fingerprints of announcements, the events found, your decisions and AI usage counters. Page copies, AI prompts and answers are not stored.\n\nSent to the websites you added: normal page requests, identified as Campus Radar.\n\nSent to your AI service: the cleaned text of one new announcement at a time with its title, address and link list, after removing student IDs, phone numbers and emails. Nothing else about you.\n\nSent to the developer: nothing.</string>
 
     <string name="relative_just_now">just now</string>

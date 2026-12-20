@@ -36,7 +36,8 @@ import io.github.ngth1010v.campusradar.R
 import io.github.ngth1010v.campusradar.data.repo.SettingRepository.Defaults
 import io.github.ngth1010v.campusradar.data.repo.SettingRepository.Keys
 import io.github.ngth1010v.campusradar.ui.LocalAppContainer
-import io.github.ngth1010v.campusradar.ui.guide.KeyGuideScreen
+import io.github.ngth1010v.campusradar.ui.guide.Guide
+import io.github.ngth1010v.campusradar.ui.guide.GuideDialog
 import io.github.ngth1010v.campusradar.ui.guide.OemTips
 import io.github.ngth1010v.campusradar.ui.openUrl
 import io.github.ngth1010v.campusradar.ui.settings.AiSettings
@@ -55,8 +56,8 @@ fun OnboardingScreen() {
     val sourceCount by remember { c.sourceRepository.observeAll() }.collectAsState(initial = emptyList())
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { step++ }
 
-    BackHandler(enabled = step > 0 || keyGuide) { if (keyGuide) keyGuide = false else step-- }
-    if (keyGuide) { KeyGuideScreen(onBack = { keyGuide = false }); return }
+    BackHandler(enabled = step > 0) { step-- }
+    if (keyGuide) GuideDialog(Guide.AI) { keyGuide = false }
 
     fun finish() = scope.launch {
         c.settingRepository.put(Keys.ONBOARDING_DONE, true)
@@ -94,7 +95,7 @@ fun OnboardingScreen() {
             3 -> {
                 Title(stringResource(R.string.onb_ai_title))
                 AiSettings(compact = true)
-                TextButton(onClick = { keyGuide = true }) { Text(stringResource(R.string.settings_key_guide)) }
+                TextButton(onClick = { keyGuide = true }) { Text(stringResource(R.string.guide_q_ai)) }
                 Nav(onSkip = { step = 4 }, onNext = { step = 4 })
             }
             4 -> {

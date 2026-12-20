@@ -52,6 +52,8 @@ import io.github.ngth1010v.campusradar.ui.Chip
 import io.github.ngth1010v.campusradar.ui.LocalAppContainer
 import io.github.ngth1010v.campusradar.ui.Navigator
 import io.github.ngth1010v.campusradar.ui.Route
+import io.github.ngth1010v.campusradar.ui.guide.Guide
+import io.github.ngth1010v.campusradar.ui.guide.GuideDialog
 import io.github.ngth1010v.campusradar.util.EventFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -156,7 +158,9 @@ fun EventsScreen(nav: Navigator, goToSettings: () -> Unit, goToSources: () -> Un
             listOf(R.string.tab_waiting, R.string.tab_upcoming, R.string.tab_all).map { stringResource(it) }, tab, { tab = it },
             Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         )
-        BannerStack(banners, goToSettings, goToSources, onFix = { nav.push(Route.OemGuide) })
+        var batteryGuide by remember { mutableStateOf(false) }
+        if (batteryGuide) GuideDialog(Guide.BATTERY) { batteryGuide = false }
+        BannerStack(banners, goToSettings, goToSources, onFix = { batteryGuide = true })
         val open = { id: Long -> nav.push(Route.Detail(id)) }
         when (tab) {
             0 -> {

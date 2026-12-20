@@ -49,9 +49,6 @@ import io.github.ngth1010v.campusradar.R
 import io.github.ngth1010v.campusradar.data.repo.SettingRepository.Keys
 import io.github.ngth1010v.campusradar.ui.detail.EventDetailScreen
 import io.github.ngth1010v.campusradar.ui.events.EventsScreen
-import io.github.ngth1010v.campusradar.ui.guide.KeyGuideScreen
-import io.github.ngth1010v.campusradar.ui.guide.OemGuideScreen
-import io.github.ngth1010v.campusradar.ui.guide.WhatSentScreen
 import io.github.ngth1010v.campusradar.ui.onboarding.OnboardingScreen
 import io.github.ngth1010v.campusradar.ui.settings.SettingsScreen
 import io.github.ngth1010v.campusradar.ui.sources.SourceEditScreen
@@ -61,9 +58,6 @@ import kotlinx.coroutines.flow.StateFlow
 sealed interface Route {
     data class Detail(val id: Long, val accept: Boolean = false) : Route
     data class SourceEdit(val id: Long) : Route
-    data object KeyGuide : Route
-    data object OemGuide : Route
-    data object WhatSent : Route
 }
 
 /** What a notification tap or a share asked the app to open. */
@@ -125,9 +119,6 @@ private fun Main(launch: StateFlow<LaunchRequest?>, consume: () -> Unit) {
         when (top) {
             is Route.Detail -> EventDetailScreen(top.id, top.accept, onBack = nav::pop)
             is Route.SourceEdit -> SourceEditScreen(top.id, onBack = nav::pop)
-            Route.KeyGuide -> KeyGuideScreen(onBack = nav::pop)
-            Route.OemGuide -> OemGuideScreen(onBack = nav::pop)
-            Route.WhatSent -> WhatSentScreen(onBack = nav::pop)
         }
         return
     }
